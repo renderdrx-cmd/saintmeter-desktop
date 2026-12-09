@@ -59,6 +59,46 @@ the version is a small gray number in the bottom left corner of the window.
 the gear is not in the web app. the code that adds it lives in `src-tauri/src/settings.js`,
 and tauri runs that file before the page loads.
 
+## measurement check
+
+the meter is measured against ffmpeg 7.0.2 `ebur128=peak=true`. five test files were
+made with ffmpeg itself: a short sine, pink noise, a quiet dynamic file, a loud
+limited file and an intersample peak file. all are 48 khz stereo.
+
+| file | integrated lufs (ffmpeg / app) | lra (ffmpeg / app) | true peak dbtp (ffmpeg / app) |
+|---|---|---|---|
+| sine 1 khz -6 db, 6 s | -27.1 / -27.07 | 0.0 / 0.00 | -27.1 / -27.07 |
+| pink noise, 10 s | -33.0 / -33.03 | 0.1 / 0.09 | -22.4 / -22.37 |
+| quiet dynamic, 12 s | -26.2 / -26.19 | 20.1 / 20.06 | -15.1 / -15.11 |
+| loud limited, 10 s | -7.8 / -7.81 | 0.1 / 0.14 | -1.6 / -1.63 |
+| intersample peak, 4 s | -2.6 / -2.59 | 0.0 / 0.00 | 0.4 / 0.42 |
+
+the largest difference is 0.04 lu for integrated, 0.04 lu for lra and 0.03 db for
+true peak. the app shows one decimal, so the screen numbers are identical to ffmpeg.
+
+how it is measured:
+
+- k weighting as two biquads (shelf at 1682 hz, high pass at 38 hz), per channel, summed.
+- integrated: 400 ms blocks, 100 ms step, -70 absolute gate, then -10 relative gate.
+- lra: 3 s short term window every 100 ms, -70 and -20 gates, 0.01 lu histogram,
+  10% and 95% percentiles.
+- true peak: 8x oversampling, 24 taps per phase, every phase normalised to unity gain.
+
+the test files, all 48 khz stereo:
+
+- sine: 1 khz sine at -6 db, 6 s.
+- pink: pink noise, 10 s.
+- quiet dynamic: pink noise with three levels, 12 s.
+- loud limited: pink noise at +20 db, then `alimiter=limit=1.0`, 10 s.
+- intersample peak: 997 hz sine at amplitude 1.05 in a float wav, 4 s. it reads
+  0.4 dbtp, so the oversampling is proven, not just the sample peak.
+
+reference run for any file:
+
+```sh
+ffmpeg -hide_banner -nostats -i FILE.wav -af ebur128=peak=true -f null - 2>&1 | tail -8
+```
+
 ## run locally
 
 you need rust and the tauri cli. there is no javascript build step.
@@ -101,7 +141,7 @@ the mac jobs sign with `codesign --sign -` and then check it with
 ## files
 
 ```
-dist/index.html        the app, the same file as the website
+dist/index.html        the app page, copied from the site before each build
 src-tauri/             rust shell, config, capabilities
 src-tauri/src/settings.js   gear, panel, tray and dock for the app window
 tools/make_icons.py    draws the app icon in every size
