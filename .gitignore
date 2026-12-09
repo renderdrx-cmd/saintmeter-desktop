@@ -1,0 +1,5 @@
+/src-tauri/target
+/src-tauri/gen/schemas
+/src-tauri/icons
+.DS_Store
+*.log
