@@ -11,6 +11,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "saintmeter",
         "width": 1080,
         "height": 720,
