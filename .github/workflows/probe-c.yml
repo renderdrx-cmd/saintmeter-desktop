@@ -1,0 +1,20 @@
+name: probe-c
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: "."
+          args: --target aarch64-apple-darwin
+          tagName: v0.1.0
+          releaseName: saintmeter v0.1.0
+          releaseDraft: false
+          prerelease: false
