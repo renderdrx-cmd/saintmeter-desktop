@@ -7,6 +7,10 @@ use tauri::Manager;
 struct Prefs {
     close_to_tray: bool,
     stay_in_dock: bool,
+    #[serde(default)]
+    window_w: Option<f64>,
+    #[serde(default)]
+    window_h: Option<f64>,
 }
 
 impl Default for Prefs {
@@ -14,6 +18,8 @@ impl Default for Prefs {
         Prefs {
             close_to_tray: false,
             stay_in_dock: true,
+            window_w: None,
+            window_h: None,
         }
     }
 }
@@ -35,6 +41,27 @@ fn platform() -> String {
 #[tauri::command]
 fn quit(app: tauri::AppHandle) {
     app.exit(0);
+}
+
+// back to every default: theme is in the page, tray and dock are here
+#[tauri::command]
+fn reset_prefs(app: tauri::AppHandle, state: tauri::State<AppState>) {
+    let prefs = Prefs::default();
+    save_prefs(&app, &prefs);
+    if let Ok(mut guard) = state.prefs.lock() {
+        *guard = prefs;
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        if let Some(tray) = app.tray_by_id("main") {
+            let _ = tray.set_visible(false);
+        }
+    }
+
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_size(tauri::LogicalSize::new(1080.0, 720.0));
+    }
 }
 
 fn prefs_path(app: &tauri::AppHandle) -> Option<PathBuf> {
@@ -225,6 +252,7 @@ pub fn run() {
             quit,
             get_prefs,
             set_pref,
+            reset_prefs,
             uninstall
         ])
         .setup(|app| {
@@ -236,6 +264,15 @@ pub fn run() {
                 .build()?;
 
             let prefs = load_prefs(app.handle());
+
+            // window memory: the last size, if it is sane
+            if let (Some(w), Some(h)) = (prefs.window_w, prefs.window_h) {
+                if w >= 720.0 && h >= 520.0 {
+                    if let Some(win) = app.get_webview_window("main") {
+                        let _ = win.set_size(tauri::LogicalSize::new(w, h));
+                    }
+                }
+            }
 
             #[cfg(target_os = "windows")]
             {
@@ -255,12 +292,24 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let handle = window.app_handle();
-                let prefs = handle
+                let mut prefs = handle
                     .state::<AppState>()
                     .prefs
                     .lock()
                     .map(|p| p.clone())
                     .unwrap_or_default();
+
+                if let Ok(scale) = window.scale_factor() {
+                    let size = window.inner_size().to_logical::<f64>(scale);
+                    if size.width >= 720.0 && size.height >= 520.0 {
+                        prefs.window_w = Some(size.width);
+                        prefs.window_h = Some(size.height);
+                        save_prefs(handle, &prefs);
+                        if let Ok(mut guard) = handle.state::<AppState>().prefs.lock() {
+                            *guard = prefs.clone();
+                        }
+                    }
+                }
 
                 #[cfg(target_os = "windows")]
                 {
