@@ -1,6 +1,26 @@
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::Mutex;
 use tauri::Manager;
+
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+struct Prefs {
+    close_to_tray: bool,
+    stay_in_dock: bool,
+}
+
+impl Default for Prefs {
+    fn default() -> Self {
+        Prefs {
+            close_to_tray: false,
+            stay_in_dock: true,
+        }
+    }
+}
+
+struct AppState {
+    prefs: Mutex<Prefs>,
+}
 
 #[tauri::command]
 fn app_version(app: tauri::AppHandle) -> String {
@@ -8,8 +28,76 @@ fn app_version(app: tauri::AppHandle) -> String {
 }
 
 #[tauri::command]
+fn platform() -> String {
+    std::env::consts::OS.to_string()
+}
+
+#[tauri::command]
 fn quit(app: tauri::AppHandle) {
     app.exit(0);
+}
+
+fn prefs_path(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|d| d.join("prefs.json"))
+}
+
+fn load_prefs(app: &tauri::AppHandle) -> Prefs {
+    prefs_path(app)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+fn save_prefs(app: &tauri::AppHandle, prefs: &Prefs) {
+    if let Some(path) = prefs_path(app) {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(text) = serde_json::to_string_pretty(prefs) {
+            let _ = std::fs::write(path, text);
+        }
+    }
+}
+
+#[tauri::command]
+fn get_prefs(state: tauri::State<AppState>) -> Prefs {
+    state
+        .prefs
+        .lock()
+        .map(|p| p.clone())
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+fn set_pref(app: tauri::AppHandle, state: tauri::State<AppState>, key: String, value: bool) {
+    let mut prefs = state
+        .prefs
+        .lock()
+        .map(|p| p.clone())
+        .unwrap_or_default();
+
+    match key.as_str() {
+        "close_to_tray" => prefs.close_to_tray = value,
+        "stay_in_dock" => prefs.stay_in_dock = value,
+        _ => return,
+    }
+
+    save_prefs(&app, &prefs);
+    if let Ok(mut guard) = state.prefs.lock() {
+        *guard = prefs;
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        if key == "close_to_tray" {
+            if let Some(tray) = app.tray_by_id("main") {
+                let _ = tray.set_visible(value);
+            }
+        }
+    }
 }
 
 fn data_dirs(app: &tauri::AppHandle) -> Vec<PathBuf> {
@@ -95,10 +183,125 @@ fn uninstall(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(target_os = "windows")]
+fn build_tray(app: &tauri::App) -> tauri::Result<()> {
+    use tauri::menu::{Menu, MenuItem};
+    use tauri::tray::TrayIconBuilder;
+
+    let open = MenuItem::with_id(app, "open", "open saintmeter", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "quit saintmeter", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&open, &quit])?;
+
+    let mut builder = TrayIconBuilder::with_id("main")
+        .tooltip("saintmeter")
+        .menu(&menu)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "open" => {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.show();
+                    let _ = w.unminimize();
+                    let _ = w.set_focus();
+                }
+            }
+            "quit" => app.exit(0),
+            _ => {}
+        });
+
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+
+    let tray = builder.build(app)?;
+    let _ = tray.set_visible(false);
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![app_version, quit, uninstall])
-        .run(tauri::generate_context!())
+    let app = tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            app_version,
+            platform,
+            quit,
+            get_prefs,
+            set_pref,
+            uninstall
+        ])
+        .setup(|app| {
+            // the window comes from tauri.conf.json (create: false), so the settings
+            // script can run before the page loads and the web build stays clean
+            let config = app.config().app.windows[0].clone();
+            tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?
+                .initialization_script(include_str!("settings.js"))
+                .build()?;
+
+            let prefs = load_prefs(app.handle());
+
+            #[cfg(target_os = "windows")]
+            {
+                build_tray(app)?;
+                if prefs.close_to_tray {
+                    if let Some(tray) = app.tray_by_id("main") {
+                        let _ = tray.set_visible(true);
+                    }
+                }
+            }
+
+            app.manage(AppState {
+                prefs: Mutex::new(prefs),
+            });
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                let handle = window.app_handle();
+                let prefs = handle
+                    .state::<AppState>()
+                    .prefs
+                    .lock()
+                    .map(|p| p.clone())
+                    .unwrap_or_default();
+
+                #[cfg(target_os = "windows")]
+                {
+                    if prefs.close_to_tray {
+                        api.prevent_close();
+                        let _ = window.hide();
+                    }
+                }
+
+                #[cfg(target_os = "macos")]
+                {
+                    if prefs.stay_in_dock {
+                        api.prevent_close();
+                        let _ = window.hide();
+                    } else {
+                        handle.exit(0);
+                    }
+                }
+
+                #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+                {
+                    let _ = (api, prefs);
+                }
+            }
+        })
+        .build(tauri::generate_context!())
         .expect("error while running saintmeter");
+
+    app.run(|handle, event| {
+        #[cfg(target_os = "macos")]
+        {
+            if let tauri::RunEvent::Reopen { .. } = event {
+                if let Some(w) = handle.get_webview_window("main") {
+                    let _ = w.show();
+                    let _ = w.set_focus();
+                }
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (handle, event);
+        }
+    });
 }
