@@ -1,3 +1,73 @@
 # saintmeter desktop
 
-work in progress.
+the saintmeter app as a native window for mac and windows. it runs the same single
+html file as the website, fully offline. no network, no accounts, no telemetry.
+your audio files never leave the device.
+
+- one static file: `dist/index.html`
+- tauri v2 shell, no npm, no bundler, no framework
+- dark window (#191919), resizable, 1080 x 720 by default, 720 x 520 minimum
+
+## download
+
+installers are in the [releases](https://github.com/renderdrx-cmd/saintmeter-desktop/releases).
+
+## the builds are not signed
+
+these builds are not code signed and not notarized. that is on purpose. you get a
+warning the first time you open them.
+
+**mac:** open the dmg, drag saintmeter to applications, then right-click the app and
+choose "open" the first time. if macos still blocks it, open system settings, privacy
+and security, and choose "open anyway".
+
+**windows:** run the installer. smart screen may show "windows protected your pc".
+choose "more info", then "run anyway".
+
+do not disable your protection in general. only allow this one app that you got from
+this repository.
+
+## run locally
+
+you need rust and the tauri cli. there is no javascript build step.
+
+```sh
+python3 -m pip install pillow      # only to make the icons
+python3 tools/make_icons.py
+cargo install tauri-cli --version "^2" --locked
+cd src-tauri && cargo tauri dev
+```
+
+the icons are not in the repository. the release workflow makes them before the build.
+
+## build installers
+
+```sh
+cd src-tauri && cargo tauri build
+```
+
+mac gives a `.dmg` and a `.app`, windows gives a `.msi` and a `.exe`.
+
+## release
+
+push a tag, or start the `release` workflow by hand with a tag as input.
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+the workflow builds three jobs and uploads the installers to the release for that tag:
+
+- macos-apple-silicon: `.dmg` (aarch64)
+- macos-intel: `.dmg` (x86_64)
+- windows: `.msi` and `.exe` (nsis)
+
+## files
+
+```
+dist/index.html        the app, unchanged from the website
+src-tauri/             rust shell, config, capabilities
+tools/make_icons.py    draws the app icon in every size
+.github/workflows/     release build for mac and windows
+```
