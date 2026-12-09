@@ -1,0 +1,242 @@
+// saintmeter desktop only.
+// tauri runs this before the page loads, so the web build never sees the gear.
+(function () {
+  "use strict";
+
+  var T = window.__TAURI__;
+  if (!(window.__TAURI_INTERNALS__ || (T && T.core))) return;
+
+  var KEY = "saintmeter.theme";
+
+  var CSS = [
+    "#app header{padding-right:34px}",
+    "html.sm-light body{background:#ececec;color:#1f1f1f}",
+    "#gear{position:fixed;top:11px;right:11px;z-index:20;width:26px;height:26px;padding:0;" +
+      "display:none;align-items:center;justify-content:center;background:transparent;" +
+      "border:1px solid transparent;border-radius:2px;color:#6f6f6f;cursor:pointer}",
+    "#gear.show{display:flex}",
+    "#gear:hover{color:#e9e9e9;border-color:#3a3a3a}",
+    "#gear svg{width:15px;height:15px}",
+    "#panel{position:fixed;top:43px;right:11px;z-index:21;width:234px;max-width:calc(100vw - 22px);" +
+      "background:#191919;border:1px solid #2c2c2c;border-radius:2px;padding:14px;display:none;" +
+      "flex-direction:column;gap:14px;font-size:11px;letter-spacing:.04em;color:#c4c4c4}",
+    "#panel.open{display:flex}",
+    ".prow{display:flex;flex-direction:column;gap:7px}",
+    ".plabel{font-size:9px;letter-spacing:.16em;color:#5f5f5f}",
+    ".seg{display:flex;border:1px solid #3a3a3a;border-radius:2px}",
+    ".seg button{flex:1;background:transparent;border:0;padding:6px 8px;font-family:inherit;" +
+      "font-size:11px;letter-spacing:.06em;color:#8d8d8d;cursor:pointer}",
+    ".seg button.on{color:#e9e9e9;background:#242424}",
+    ".seg button:hover{color:#e9e9e9}",
+    "#uninstall{background:transparent;border:0;padding:0 0 2px;text-align:left;align-self:flex-start;" +
+      "font-family:inherit;font-size:11px;letter-spacing:.04em;color:#c4c4c4;" +
+      "border-bottom:1px solid #3a3a3a;cursor:pointer}",
+    "#uninstall:hover{color:#e9e9e9;border-color:#6e6e6e}",
+    ".pnote{font-size:10px;color:#5f5f5f;line-height:1.5}",
+    "#confirm{display:none;flex-direction:column;gap:10px;border-top:1px solid #242424;padding-top:12px}",
+    "#confirm.open{display:flex}",
+    ".crow{display:flex;gap:16px}",
+    ".crow button{background:transparent;border:0;padding:0 0 2px;font-family:inherit;font-size:11px;" +
+      "letter-spacing:.04em;cursor:pointer;color:#c4c4c4;border-bottom:1px solid #3a3a3a}",
+    ".crow button:hover{color:#e9e9e9;border-color:#6e6e6e}",
+    ".crow button:disabled{color:#5f5f5f;cursor:default}",
+    "#done{display:none;font-size:10px;color:#8d8d8d;line-height:1.5}",
+    "#done.open{display:block}",
+    "#ver{font-size:9px;letter-spacing:.12em;color:#5f5f5f;border-top:1px solid #242424;padding-top:10px}",
+    "body.light{background:#ececec;color:#1f1f1f}",
+    "body.light .landbrand{color:#1f1f1f}",
+    "body.light .landtag{color:#6b6b6b}",
+    "body.light .textbtn{color:#4a4a4a;border-color:#c4c4c4}",
+    "body.light .textbtn:hover{color:#000;border-color:#8a8a8a}",
+    "body.light .dl{border-color:#c4c4c4}",
+    "body.light .dlmain{color:#4a4a4a}",
+    "body.light .dlmain:hover{color:#000}",
+    "body.light .dlmain.off{color:#9a9a9a}",
+    "body.light .dlmain.off:hover{color:#9a9a9a}",
+    "body.light .dlmore{border-color:#c4c4c4;color:#7a7a7a}",
+    "body.light .dlmore:hover{color:#000}",
+    "body.light .dlmenu{background:#ececec;border-color:#d4d4d4}",
+    "body.light .dlmenu button{color:#5f5f5f}",
+    "body.light .dlmenu button:hover{color:#000}",
+    "body.light .brand{color:#5f5f5f}",
+    "body.light .file{color:#6b6b6b}",
+    "body.light .tab{color:#6b6b6b}",
+    "body.light .tab:hover{color:#333}",
+    "body.light .tab.is-active{color:#111;border-color:#8a8a8a}",
+    "body.light .verdict{color:#111}",
+    "body.light .verdict.empty{color:#7a7a7a}",
+    "body.light .verdict.empty:hover{color:#444}",
+    "body.light #basicSub{color:#8a8a8a}",
+    "body.light #empty{border-color:#d4d4d4;color:#8a8a8a}",
+    "body.light #empty:hover,body.light #empty.over{border-color:#b4b4b4;color:#5f5f5f}",
+    "body.light #empty .sub{color:#8a8a8a}",
+    "body.light #play{border-color:#c4c4c4;color:#333}",
+    "body.light #play:hover:not(:disabled){border-color:#9a9a9a;color:#000}",
+    "body.light #time{color:#6b6b6b}",
+    "body.light .stat .v{color:#111}",
+    "body.light .stat .k{color:#7a7a7a}",
+    "body.light #meta{border-color:#dcdcdc}",
+    "body.light .tag{color:#7a7a7a}",
+    "body.light select{background:#ececec;border-color:#c4c4c4;color:#4a4a4a}",
+    "body.light select option{background:#ececec;color:#1f1f1f}",
+    "body.light select:hover{border-color:#9a9a9a;color:#000}",
+    "body.light .chev{color:#7a7a7a}",
+    "body.light .link{color:#5f5f5f;border-color:#c4c4c4}",
+    "body.light .link:hover{color:#000;border-color:#8a8a8a}",
+    "body.light .stat.sm .v{color:#333}",
+    "body.light .dd{color:#6b6b6b}",
+    "body.light .svc .v{color:#333}",
+    "body.light .svc .n{color:#7a7a7a}",
+    "body.light #hint{background:#ececec;border-color:#d4d4d4;color:#5f5f5f}",
+    "body.light #hint svg{color:#5f5f5f}",
+    "body.light .verdict.warn,body.light .stat .v.warn,body.light .stat.sm .v.warn," +
+      "body.light .refStats .v.warn,body.light .dd.warn,body.light .svc .v.warn{color:#8a6a10}",
+    // the chart strokes are drawn in the dark palette, so flip them for the light theme
+    "body.light canvas{filter:invert(1)}",
+    "body.light #gear{color:#7a7a7a}",
+    "body.light #gear:hover{color:#111;border-color:#c4c4c4}",
+    "body.light #panel{background:#ececec;border-color:#d4d4d4;color:#333}",
+    "body.light .plabel{color:#8a8a8a}",
+    "body.light .seg{border-color:#c4c4c4}",
+    "body.light .seg button{color:#6b6b6b}",
+    "body.light .seg button.on{color:#111;background:#dcdcdc}",
+    "body.light .seg button:hover{color:#111}",
+    "body.light #uninstall{color:#333;border-color:#c4c4c4}",
+    "body.light #uninstall:hover{color:#000;border-color:#8a8a8a}",
+    "body.light .pnote{color:#8a8a8a}",
+    "body.light #confirm{border-color:#dcdcdc}",
+    "body.light .crow button{color:#333;border-color:#c4c4c4}",
+    "body.light .crow button:hover{color:#000;border-color:#8a8a8a}",
+    "body.light #done{color:#5f5f5f}",
+    "body.light #ver{color:#8a8a8a;border-color:#dcdcdc}"
+  ].join("\n");
+
+  var MARKUP =
+    '<button id="gear" type="button" aria-label="settings" aria-expanded="false">' +
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="8" cy="8" r="3.4" stroke-width="1.1"/>' +
+    '<circle cx="8" cy="8" r="1.3" stroke-width="1.1"/>' +
+    '<g stroke-width="1.9"><path d="M8 1.5v1.9M8 12.6v1.9M1.5 8h1.9M12.6 8h1.9"/>' +
+    '<path d="M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></g>' +
+    "</svg></button>" +
+    '<div id="panel" role="dialog" aria-label="settings">' +
+    '<div class="prow"><div class="plabel">theme</div><div class="seg">' +
+    '<button type="button" id="thDark">dark</button><button type="button" id="thLight">light</button></div></div>' +
+    '<div class="prow"><div class="plabel">app</div>' +
+    '<button type="button" id="uninstall">uninstall saintmeter</button>' +
+    '<div class="pnote">removes the app, its settings and its data.</div></div>' +
+    '<div id="confirm"><div>remove saintmeter and all its data?</div><div class="crow">' +
+    '<button type="button" id="yesRemove">yes, uninstall</button>' +
+    '<button type="button" id="noRemove">cancel</button></div></div>' +
+    '<div id="done">saintmeter is removed. closing.</div>' +
+    '<div id="ver">version</div>' +
+    "</div>";
+
+  function readTheme() {
+    try {
+      return localStorage.getItem(KEY) === "light" ? "light" : "dark";
+    } catch (e) {
+      return "dark";
+    }
+  }
+
+  function start() {
+    if (document.getElementById("gear")) return;
+
+    var style = document.createElement("style");
+    style.textContent = CSS;
+    document.head.appendChild(style);
+
+    var holder = document.createElement("div");
+    holder.innerHTML = MARKUP;
+    while (holder.firstChild) document.body.appendChild(holder.firstChild);
+
+    var gear = document.getElementById("gear");
+    var panel = document.getElementById("panel");
+    var thDark = document.getElementById("thDark");
+    var thLight = document.getElementById("thLight");
+    var unBtn = document.getElementById("uninstall");
+    var confirmBox = document.getElementById("confirm");
+    var yesBtn = document.getElementById("yesRemove");
+    var noBtn = document.getElementById("noRemove");
+    var doneEl = document.getElementById("done");
+    var verEl = document.getElementById("ver");
+
+    function applyTheme(name) {
+      var light = name === "light";
+      document.documentElement.className = light ? "sm-light" : "";
+      document.body.classList.toggle("light", light);
+      thDark.classList.toggle("on", !light);
+      thLight.classList.toggle("on", light);
+      try {
+        localStorage.setItem(KEY, light ? "light" : "dark");
+      } catch (e) {}
+      window.dispatchEvent(new Event("resize"));
+    }
+
+    applyTheme(readTheme());
+    thDark.addEventListener("click", function () { applyTheme("dark"); });
+    thLight.addEventListener("click", function () { applyTheme("light"); });
+
+    function closePanel() {
+      panel.classList.remove("open");
+      gear.setAttribute("aria-expanded", "false");
+      confirmBox.classList.remove("open");
+    }
+
+    gear.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = panel.classList.toggle("open");
+      gear.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!open) confirmBox.classList.remove("open");
+    });
+
+    panel.addEventListener("click", function (e) { e.stopPropagation(); });
+    document.addEventListener("click", function () {
+      if (panel.classList.contains("open")) closePanel();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePanel();
+    });
+
+    unBtn.addEventListener("click", function () {
+      confirmBox.classList.add("open");
+      doneEl.classList.remove("open");
+    });
+
+    noBtn.addEventListener("click", function () { confirmBox.classList.remove("open"); });
+
+    yesBtn.addEventListener("click", function () {
+      yesBtn.disabled = true;
+      yesBtn.textContent = "removing";
+      T.core.invoke("uninstall").then(function () {
+        confirmBox.classList.remove("open");
+        unBtn.style.display = "none";
+        doneEl.textContent = "saintmeter is removed. closing.";
+        doneEl.classList.add("open");
+        setTimeout(function () {
+          T.core.invoke("quit").catch(function () {});
+        }, 1600);
+      }).catch(function () {
+        yesBtn.disabled = false;
+        yesBtn.textContent = "yes, uninstall";
+        doneEl.textContent = "could not remove the app. remove it by hand.";
+        doneEl.classList.add("open");
+      });
+    });
+
+    T.core.invoke("app_version").then(function (v) {
+      verEl.textContent = "version " + v;
+    }).catch(function () {
+      verEl.textContent = "version unknown";
+    });
+
+    gear.classList.add("show");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
