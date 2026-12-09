@@ -20,9 +20,6 @@
     "#gear.show{display:flex}",
     "#gear:hover{color:#e9e9e9;border-color:#3a3a3a}",
     "#gear svg{width:15px;height:15px}",
-    "#verTag{position:fixed;left:10px;bottom:4px;font-size:9px;line-height:1;letter-spacing:.14em;" +
-      "color:#4f4f4f;pointer-events:none;user-select:none}",
-    "body.light #verTag{color:#8a8a8a}",
     "#panel{position:fixed;top:43px;right:11px;z-index:21;width:234px;max-width:calc(100vw - 22px);" +
       "background:#191919;border:1px solid #2c2c2c;border-radius:2px;padding:14px;display:none;" +
       "flex-direction:column;gap:14px;font-size:11px;letter-spacing:.04em;color:#c4c4c4}",
@@ -35,10 +32,12 @@
       "font-size:11px;letter-spacing:.06em;color:#8d8d8d;cursor:pointer}",
     ".seg button.on{color:#e9e9e9;background:#242424}",
     ".seg button:hover{color:#e9e9e9}",
-    "#uninstall{background:transparent;border:0;padding:0 0 2px;text-align:left;align-self:flex-start;" +
+    "#uninstall,#resetBtn{background:transparent;border:0;padding:0 0 2px;text-align:left;align-self:flex-start;" +
       "font-family:inherit;font-size:11px;letter-spacing:.04em;color:#c4c4c4;" +
       "border-bottom:1px solid #3a3a3a;cursor:pointer}",
-    "#uninstall:hover{color:#e9e9e9;border-color:#6e6e6e}",
+    "#uninstall:hover,#resetBtn:hover{color:#e9e9e9;border-color:#6e6e6e}",
+    "#resetBox{display:none;flex-direction:column;gap:10px;border-top:1px solid #242424;padding-top:12px}",
+    "#resetBox.open{display:flex}",
     ".pnote{font-size:10px;color:#5f5f5f;line-height:1.5}",
     "#confirm{display:none;flex-direction:column;gap:10px;border-top:1px solid #242424;padding-top:12px}",
     "#confirm.open{display:flex}",
@@ -65,6 +64,7 @@
     "body.light .dlmenu button{color:#5f5f5f}",
     "body.light .dlmenu button:hover{color:#000}",
     "body.light .brand{color:#5f5f5f}",
+    "body.light #meterVer{color:#8a8a8a}",
     "body.light .file{color:#6b6b6b}",
     "body.light .tab{color:#6b6b6b}",
     "body.light .tab:hover{color:#333}",
@@ -95,6 +95,7 @@
     "body.light .svc .n{color:#7a7a7a}",
     "body.light #hint{background:#ececec;border-color:#d4d4d4;color:#5f5f5f}",
     "body.light #hint svg{color:#5f5f5f}",
+    "body.light .hintoff{color:#6b6b6b;border-color:#c4c4c4}",
     "body.light .verdict.warn,body.light .stat .v.warn,body.light .stat.sm .v.warn," +
       "body.light .refStats .v.warn,body.light .dd.warn,body.light .svc .v.warn{color:#8a6a10}",
     // the chart strokes are drawn in the dark palette, so flip them for the light theme
@@ -107,8 +108,9 @@
     "body.light .seg button{color:#6b6b6b}",
     "body.light .seg button.on{color:#111;background:#dcdcdc}",
     "body.light .seg button:hover{color:#111}",
-    "body.light #uninstall{color:#333;border-color:#c4c4c4}",
-    "body.light #uninstall:hover{color:#000;border-color:#8a8a8a}",
+    "body.light #uninstall,body.light #resetBtn{color:#333;border-color:#c4c4c4}",
+    "body.light #uninstall:hover,body.light #resetBtn:hover{color:#000;border-color:#8a8a8a}",
+    "body.light #resetBox{border-color:#dcdcdc}",
     "body.light .pnote{color:#8a8a8a}",
     "body.light #confirm{border-color:#dcdcdc}",
     "body.light .crow button{color:#333;border-color:#c4c4c4}",
@@ -135,6 +137,8 @@
     '<div class="prow hide" id="dockRow"><div class="plabel">stay in dock</div><div class="seg">' +
     '<button type="button" id="dockOff">off</button><button type="button" id="dockOn">on</button></div>' +
     '<div class="pnote">keeps the app running when you close the window.</div></div>' +
+    '<div class="prow"><div class="plabel">silent switch hint</div><div class="seg">' +
+    '<button type="button" id="shOff">off</button><button type="button" id="shOn">on</button></div></div>' +
     '<div class="prow"><div class="plabel">app</div>' +
     '<button type="button" id="uninstall">uninstall saintmeter</button>' +
     '<div class="pnote">removes the app, its settings and its data.</div></div>' +
@@ -142,6 +146,12 @@
     '<button type="button" id="yesRemove">yes, uninstall</button>' +
     '<button type="button" id="noRemove">cancel</button></div></div>' +
     '<div id="done">saintmeter is removed. closing.</div>' +
+    '<div class="prow"><div class="plabel">reset</div>' +
+    '<button type="button" id="resetBtn">reset settings</button>' +
+    '<div class="pnote">back to dark, dock on, tray off and the hint on.</div></div>' +
+    '<div id="resetBox"><div>put all settings back to their defaults?</div><div class="crow">' +
+    '<button type="button" id="yesReset">yes, reset</button>' +
+    '<button type="button" id="noReset">cancel</button></div></div>' +
     "</div>";
 
   function readTheme() {
@@ -174,11 +184,6 @@
     holder.innerHTML = MARKUP;
     while (holder.firstChild) document.body.appendChild(holder.firstChild);
 
-    var tag = document.createElement("div");
-    tag.id = "verTag";
-    tag.textContent = "";
-    document.body.appendChild(tag);
-
     showMeter();
 
     var gear = document.getElementById("gear");
@@ -197,6 +202,13 @@
     var yesBtn = document.getElementById("yesRemove");
     var noBtn = document.getElementById("noRemove");
     var doneEl = document.getElementById("done");
+    var shOff = document.getElementById("shOff");
+    var shOn = document.getElementById("shOn");
+    var resetBtn = document.getElementById("resetBtn");
+    var resetBox = document.getElementById("resetBox");
+    var yesReset = document.getElementById("yesReset");
+    var noReset = document.getElementById("noReset");
+    var meterVer = document.getElementById("meterVer");
 
     var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
     var currentTheme = readTheme();
@@ -246,13 +258,63 @@
       panel.classList.remove("open");
       gear.setAttribute("aria-expanded", "false");
       confirmBox.classList.remove("open");
+      resetBox.classList.remove("open");
     }
+
+    var HINT_KEY = "saintmeter.silenthint";
+
+    function hintOn() {
+      try { return localStorage.getItem(HINT_KEY) !== "off"; } catch (e) { return true; }
+    }
+
+    function showHintPref(on) {
+      shOn.classList.toggle("on", on);
+      shOff.classList.toggle("on", !on);
+    }
+
+    function setHintPref(on) {
+      try {
+        if (on) localStorage.removeItem(HINT_KEY);
+        else localStorage.setItem(HINT_KEY, "off");
+      } catch (e) {}
+      showHintPref(on);
+    }
+
+    showHintPref(hintOn());
+    shOn.addEventListener("click", function () { setHintPref(true); });
+    shOff.addEventListener("click", function () { setHintPref(false); });
+
+    resetBtn.addEventListener("click", function () {
+      resetBox.classList.add("open");
+      doneEl.classList.remove("open");
+    });
+
+    noReset.addEventListener("click", function () { resetBox.classList.remove("open"); });
+
+    yesReset.addEventListener("click", function () {
+      yesReset.disabled = true;
+      yesReset.textContent = "resetting";
+      setHintPref(true);
+      applyTheme("dark");
+      trayOn.classList.remove("on");
+      trayOff.classList.add("on");
+      dockOn.classList.add("on");
+      dockOff.classList.remove("on");
+      T.core.invoke("reset_prefs").then(function () {
+        resetBox.classList.remove("open");
+        yesReset.disabled = false;
+        yesReset.textContent = "yes, reset";
+      }).catch(function () {
+        yesReset.disabled = false;
+        yesReset.textContent = "yes, reset";
+      });
+    });
 
     gear.addEventListener("click", function (e) {
       e.stopPropagation();
       var open = panel.classList.toggle("open");
       gear.setAttribute("aria-expanded", open ? "true" : "false");
-      if (!open) confirmBox.classList.remove("open");
+      if (!open) closePanel();
     });
 
     panel.addEventListener("click", function (e) { e.stopPropagation(); });
@@ -290,7 +352,7 @@
     });
 
     T.core.invoke("app_version").then(function (v) {
-      tag.textContent = v;
+      if (meterVer) meterVer.textContent = "v" + v;
     }).catch(function () {});
 
     T.core.invoke("get_prefs").then(function (p) {
