@@ -1,0 +1,72 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag, for example v0.1.0"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            python: python3
+            venv: .icons/bin/python
+            label: macos-apple-silicon
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            python: python3
+            venv: .icons/bin/python
+            label: macos-intel
+          - os: windows-latest
+            target: ""
+            python: python
+            venv: .icons/Scripts/python.exe
+            label: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: icons
+        shell: bash
+        run: |
+          ${{ matrix.python }} -m venv .icons
+          ${{ matrix.venv }} -m pip install --quiet --upgrade pip pillow
+          ${{ matrix.venv }} tools/make_icons.py
+          ls -l src-tauri/icons
+
+      - name: build and release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: "."
+          args: ${{ matrix.target != '' && format('--target {0}', matrix.target) || '' }}
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+          releaseName: saintmeter ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+          releaseBody: "unsigned builds for mac and windows. mac: right-click the app and choose open the first time. windows: if smart screen shows a warning, choose more info and then run anyway. the app is the same as the website and runs offline. files stay on your device."
+          releaseDraft: false
+          prerelease: false
