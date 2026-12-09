@@ -1,0 +1,30 @@
+name: check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+      - name: page
+        shell: bash
+        run: |
+          mkdir -p dist
+          printf '<div id="brandBtn"></div><div id="dlPanel"></div>' > dist/index.html
+      - name: icons
+        shell: bash
+        run: |
+          python -m venv .icons
+          .icons/Scripts/python.exe -m pip install --quiet --upgrade pip pillow
+          .icons/Scripts/python.exe tools/make_icons.py
+      - name: check
+        shell: bash
+        run: |
+          cd src-tauri
+          cargo check --message-format short 2>&1 | tail -n 40
