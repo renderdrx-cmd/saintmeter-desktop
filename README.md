@@ -27,6 +27,17 @@ choose "more info", then "run anyway".
 do not disable your protection in general. only allow this one app that you got from
 this repository.
 
+## settings
+
+a small gear sits in the top right corner of the app window. it opens three things:
+
+- theme: dark (default) or light. the choice is kept between starts.
+- uninstall saintmeter: asks first, then removes the app, its settings, its cache and its data.
+- the version number.
+
+the gear is not in the web app. the code that adds it lives in `src-tauri/src/settings.js`,
+and tauri runs that file before the page loads.
+
 ## run locally
 
 you need rust and the tauri cli. there is no javascript build step.
@@ -66,8 +77,9 @@ the workflow builds three jobs and uploads the installers to the release for tha
 ## files
 
 ```
-dist/index.html        the app, unchanged from the website
+dist/index.html        the app, the same file as the website
 src-tauri/             rust shell, config, capabilities
+src-tauri/src/settings.js   gear, panel and uninstall for the app window
 tools/make_icons.py    draws the app icon in every size
 .github/workflows/     release build for mac and windows
 ```
