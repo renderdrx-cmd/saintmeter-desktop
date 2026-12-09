@@ -11,6 +11,14 @@ struct Prefs {
     window_w: Option<f64>,
     #[serde(default)]
     window_h: Option<f64>,
+    #[serde(default = "yes")]
+    auto_download: bool,
+    #[serde(default)]
+    auto_install: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 impl Default for Prefs {
@@ -20,6 +28,8 @@ impl Default for Prefs {
             stay_in_dock: true,
             window_w: None,
             window_h: None,
+            auto_download: true,
+            auto_install: false,
         }
     }
 }
@@ -109,6 +119,8 @@ fn set_pref(app: tauri::AppHandle, state: tauri::State<AppState>, key: String, v
     match key.as_str() {
         "close_to_tray" => prefs.close_to_tray = value,
         "stay_in_dock" => prefs.stay_in_dock = value,
+        "auto_download" => prefs.auto_download = value,
+        "auto_install" => prefs.auto_install = value,
         _ => return,
     }
 
@@ -246,6 +258,8 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![
             app_version,
             platform,
