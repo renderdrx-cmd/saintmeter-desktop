@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "release tag, for example v1.1.0"
+        description: "release tag, for example v1.2.0"
         required: true
-        default: "v1.1.0"
+        default: "v1.2.0"
 
 permissions:
   contents: write
@@ -83,9 +83,23 @@ jobs:
           args: ${{ matrix.buildargs }}
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
           releaseName: saintmeter ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
-          releaseBody: "unsigned builds of saintmeter for mac and windows.\n\nmac install:\n- open the dmg, then drag saintmeter to applications.\n- first start: right click the app, then choose open.\n- if mac says the app is damaged or cannot be verified, open the terminal and run:\n  xattr -dr com.apple.quarantine /Applications/saintmeter.app\n  then start it again.\n- the build is not paid-signed. that command only removes the download flag for this one app.\n\nthe zip file holds the same app, if the dmg gives trouble.\n\nwindows install:\n- run the installer. if smart screen warns, choose more info, then run anyway.\n- only allow this one file.\n"
+          releaseBody: "unsigned builds of saintmeter for mac and windows.\n\nmac install:\n- open the dmg, then drag saintmeter to applications.\n- first start: right click the app, then choose open.\n- if mac says the app is damaged or cannot be verified, open the terminal and run:\n  xattr -dr com.apple.quarantine /Applications/saintmeter.app\n  then start it again.\n- the build is not paid-signed. that command only removes the download flag for this one app.\n\nthe zip file holds the same app, if the dmg gives trouble.\n\nwindows install:\n- run the installer. if smart screen warns, choose more info, then run anyway.\n- the zip is portable, unzip it and run the exe.\n- only allow these files.\n"
           releaseDraft: false
           prerelease: false
+
+      - name: pack windows zip
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $exe = Get-ChildItem -Path src-tauri/target/release/bundle/nsis -Filter "*-setup.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "no installer found" }
+          $conf = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $name = "saintmeter_" + $conf.version + "_x64_portable.zip"
+          Compress-Archive -Path $exe.FullName -DestinationPath $name -Force
+          $tag = "${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}"
+          gh release upload $tag $name --clobber
 
       - name: sign and verify the app
         if: runner.os == 'macOS'
