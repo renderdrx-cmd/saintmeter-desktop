@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "release tag, for example v1.0.1"
+        description: "release tag, for example v1.1.0"
         required: true
-        default: "v1.0.1"
+        default: "v1.1.0"
 
 permissions:
   contents: write
@@ -45,6 +45,15 @@ jobs:
             label: windows
     steps:
       - uses: actions/checkout@v4
+
+      - name: page
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS https://saintmeter.freebuff.site/ -o dist/index.html
+          grep -q 'id="brandBtn"' dist/index.html
+          grep -q 'id="dlPanel"' dist/index.html
+          wc -c dist/index.html
 
       - name: install rust
         uses: dtolnay/rust-toolchain@stable
@@ -99,7 +108,8 @@ jobs:
           set -euo pipefail
           APP=$(find src-tauri/target -type d -name "saintmeter.app" -path "*bundle/macos*" | head -1)
           test -n "$APP"
-          NAME="saintmeter_1.0.1_${{ matrix.arch }}"
+          VER=$(python3 -c "import json;print(json.load(open('src-tauri/tauri.conf.json'))['version'])")
+          NAME="saintmeter_${VER}_${{ matrix.arch }}"
           ditto -c -k --sequesterRsrc --keepParent "$APP" "$NAME.zip"
           STAGE="$(mktemp -d)"
           cp -R "$APP" "$STAGE/"
