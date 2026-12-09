@@ -6,6 +6,9 @@
   var T = window.__TAURI__;
   if (!(window.__TAURI_INTERNALS__ || (T && T.core))) return;
 
+  // the page reads this to know there is no landing view in the app
+  document.documentElement.setAttribute("data-desktop", "1");
+
   var KEY = "saintmeter.theme";
 
   var CSS = [
@@ -123,7 +126,9 @@
     "</svg></button>" +
     '<div id="panel" role="dialog" aria-label="settings">' +
     '<div class="prow"><div class="plabel">theme</div><div class="seg">' +
-    '<button type="button" id="thDark">dark</button><button type="button" id="thLight">light</button></div></div>' +
+    '<button type="button" id="thDark">dark</button>' +
+    '<button type="button" id="thLight">light</button>' +
+    '<button type="button" id="thSystem">system</button></div></div>' +
     '<div class="prow hide" id="trayRow"><div class="plabel">close to tray</div><div class="seg">' +
     '<button type="button" id="trayOff">off</button><button type="button" id="trayOn">on</button></div>' +
     '<div class="pnote">hides the window when you close it.</div></div>' +
@@ -140,11 +145,14 @@
     "</div>";
 
   function readTheme() {
+    var v = "";
     try {
-      return localStorage.getItem(KEY) === "light" ? "light" : "dark";
+      v = localStorage.getItem(KEY) || "";
     } catch (e) {
-      return "dark";
+      v = "";
     }
+    if (v === "light" || v === "system") return v;
+    return "dark";
   }
 
   function showMeter() {
@@ -177,6 +185,7 @@
     var panel = document.getElementById("panel");
     var thDark = document.getElementById("thDark");
     var thLight = document.getElementById("thLight");
+    var thSystem = document.getElementById("thSystem");
     var trayRow = document.getElementById("trayRow");
     var dockRow = document.getElementById("dockRow");
     var trayOff = document.getElementById("trayOff");
@@ -189,21 +198,37 @@
     var noBtn = document.getElementById("noRemove");
     var doneEl = document.getElementById("done");
 
+    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+    var currentTheme = readTheme();
+
     function applyTheme(name) {
-      var light = name === "light";
+      currentTheme = name;
+      var resolved = name === "system" ? (mq && mq.matches ? "light" : "dark") : name;
+      var light = resolved === "light";
       document.documentElement.className = light ? "sm-light" : "";
       document.body.classList.toggle("light", light);
-      thDark.classList.toggle("on", !light);
-      thLight.classList.toggle("on", light);
+      thDark.classList.toggle("on", name === "dark");
+      thLight.classList.toggle("on", name === "light");
+      thSystem.classList.toggle("on", name === "system");
       try {
-        localStorage.setItem(KEY, light ? "light" : "dark");
+        localStorage.setItem(KEY, name);
       } catch (e) {}
       window.dispatchEvent(new Event("resize"));
     }
 
-    applyTheme(readTheme());
+    applyTheme(currentTheme);
     thDark.addEventListener("click", function () { applyTheme("dark"); });
     thLight.addEventListener("click", function () { applyTheme("light"); });
+    thSystem.addEventListener("click", function () { applyTheme("system"); });
+
+    // follow the system setting while it changes, not only at start
+    if (mq) {
+      var onSystemChange = function () {
+        if (currentTheme === "system") applyTheme("system");
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+      else if (mq.addListener) mq.addListener(onSystemChange);
+    }
 
     function setPref(key, on, btnOn, btnOff) {
       btnOn.classList.toggle("on", on);
@@ -211,9 +236,10 @@
       T.core.invoke("set_pref", { key: key, value: on }).catch(function () {});
     }
 
-    function wirePref(key, btnOn, btnOff) {
+    function wirePref(key, btnOn, btnOff, read) {
       btnOn.addEventListener("click", function () { setPref(key, true, btnOn, btnOff); });
       btnOff.addEventListener("click", function () { setPref(key, false, btnOn, btnOff); });
+      read();
     }
 
     function closePanel() {
@@ -275,8 +301,12 @@
       dockOff.classList.toggle("on", p.stay_in_dock !== true);
     }).catch(function () {});
 
-    wirePref("close_to_tray", trayOn, trayOff);
-    wirePref("stay_in_dock", dockOn, dockOff);
+    wirePref("close_to_tray", trayOn, trayOff, function () {
+      trayOff.classList.add("on");
+    });
+    wirePref("stay_in_dock", dockOn, dockOff, function () {
+      dockOn.classList.add("on");
+    });
 
     T.core.invoke("platform").then(function (os) {
       if (os === "windows") {
