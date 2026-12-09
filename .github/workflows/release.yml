@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "release tag, for example v0.1.0"
+        description: "release tag, for example v1.0.1"
         required: true
-        default: "v0.1.0"
+        default: "v1.0.1"
 
 permissions:
   contents: write
@@ -24,16 +24,22 @@ jobs:
         include:
           - os: macos-latest
             target: aarch64-apple-darwin
+            buildargs: "--target aarch64-apple-darwin --bundles app"
+            arch: aarch64
             python: python3
             venv: .icons/bin/python
             label: macos-apple-silicon
           - os: macos-latest
             target: x86_64-apple-darwin
+            buildargs: "--target x86_64-apple-darwin --bundles app"
+            arch: x64
             python: python3
             venv: .icons/bin/python
             label: macos-intel
           - os: windows-latest
             target: ""
+            buildargs: "--bundles nsis,msi"
+            arch: x64
             python: python
             venv: .icons/Scripts/python.exe
             label: windows
@@ -62,11 +68,51 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_SIGNING_IDENTITY: "-"
         with:
           projectPath: "."
-          args: ${{ matrix.target != '' && format('--target {0}', matrix.target) || '' }}
+          args: ${{ matrix.buildargs }}
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
           releaseName: saintmeter ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
-          releaseBody: "unsigned builds for mac and windows. mac: right-click the app and choose open the first time. windows: if smart screen shows a warning, choose more info and then run anyway. the app is the same as the website and runs offline. files stay on your device."
+          releaseBody: "unsigned builds of saintmeter for mac and windows.\n\nmac install:\n- open the dmg, then drag saintmeter to applications.\n- first start: right click the app, then choose open.\n- if mac says the app is damaged or cannot be verified, open the terminal and run:\n  xattr -dr com.apple.quarantine /Applications/saintmeter.app\n  then start it again.\n- the build is not paid-signed. that command only removes the download flag for this one app.\n\nthe zip file holds the same app, if the dmg gives trouble.\n\nwindows install:\n- run the installer. if smart screen warns, choose more info, then run anyway.\n- only allow this one file.\n"
           releaseDraft: false
           prerelease: false
+
+      - name: sign and verify the app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP=$(find src-tauri/target -type d -name "saintmeter.app" -path "*bundle/macos*" | head -1)
+          echo "app: $APP"
+          test -n "$APP"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tee "codesign-verify-${{ matrix.arch }}.txt"
+          codesign -dv "$APP" >> "codesign-verify-${{ matrix.arch }}.txt" 2>&1 || true
+
+      - name: pack zip and dmg
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          APP=$(find src-tauri/target -type d -name "saintmeter.app" -path "*bundle/macos*" | head -1)
+          test -n "$APP"
+          NAME="saintmeter_1.0.1_${{ matrix.arch }}"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$NAME.zip"
+          STAGE="$(mktemp -d)"
+          cp -R "$APP" "$STAGE/"
+          ln -s /Applications "$STAGE/Applications"
+          hdiutil create -quiet -volname "saintmeter" -srcfolder "$STAGE" -ov -format UDZO "$NAME.dmg"
+          MNT="$RUNNER_TEMP/mnt"
+          mkdir -p "$MNT"
+          hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$NAME.dmg" > /dev/null
+          echo "dmg contents:" | tee -a "codesign-verify-${{ matrix.arch }}.txt"
+          ls -la "$MNT" | tee -a "codesign-verify-${{ matrix.arch }}.txt"
+          test -d "$MNT/saintmeter.app"
+          test -L "$MNT/Applications"
+          codesign --verify --deep --strict --verbose=2 "$MNT/saintmeter.app" 2>&1 | tee -a "codesign-verify-${{ matrix.arch }}.txt"
+          hdiutil detach "$MNT" -quiet
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}"
+          gh release upload "$TAG" "$NAME.dmg" "$NAME.zip" "codesign-verify-${{ matrix.arch }}.txt" --clobber
