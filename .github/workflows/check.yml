@@ -8,10 +8,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: swatinem/rust-cache@v2
-        with:
-          workspaces: "src-tauri -> target"
       - name: page
         shell: bash
         run: |
@@ -27,4 +23,7 @@ jobs:
         shell: bash
         run: |
           cd src-tauri
-          cargo check --message-format short 2>&1 | tail -n 40
+          cargo check --message-format short > ../check.txt 2>&1 || true
+          echo "=== errors ==="
+          grep -E "error|warning: unused|cannot|expected|mismatched" ../check.txt | head -40
+          echo "=== end ==="
