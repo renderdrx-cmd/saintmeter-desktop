@@ -1,0 +1,12 @@
+name: probe-a
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
