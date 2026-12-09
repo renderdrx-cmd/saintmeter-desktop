@@ -12,21 +12,35 @@ your audio files never leave the device.
 ## download
 
 installers are in the [releases](https://github.com/renderdrx-cmd/saintmeter-desktop/releases).
+for mac there is a `.dmg` and a `.zip`. the zip holds the same app.
 
-## the builds are not signed
+## mac install
 
-these builds are not code signed and not notarized. that is on purpose. you get a
-warning the first time you open them.
+1. open the dmg, then drag saintmeter to applications.
+2. first start: right click the app, then choose open.
+3. if mac says the app is damaged or cannot be verified, open the terminal and run:
 
-**mac:** open the dmg, drag saintmeter to applications, then right-click the app and
-choose "open" the first time. if macos still blocks it, open system settings, privacy
-and security, and choose "open anyway".
+```sh
+xattr -dr com.apple.quarantine /Applications/saintmeter.app
+```
 
-**windows:** run the installer. smart screen may show "windows protected your pc".
-choose "more info", then "run anyway".
+   then start the app again.
 
-do not disable your protection in general. only allow this one app that you got from
-this repository.
+the zip file holds the same app, if the dmg gives trouble. unzip it, then drag
+saintmeter to applications.
+
+why this happens: the build is not signed with a paid apple certificate. the app is
+signed ad hoc, so it starts on the machine that built it, but a downloaded copy is
+marked by macos and can be blocked. the command above only removes the download flag
+for this one app. it does not turn off your protection and it does not change the app.
+
+## windows install
+
+run the installer. smart screen may show "windows protected your pc". choose "more
+info", then "run anyway".
+
+the build is not code signed either. only allow this one file. do not turn off your
+protection in general.
 
 ## settings
 
@@ -71,15 +85,18 @@ mac gives a `.dmg` and a `.app`, windows gives a `.msi` and a `.exe`.
 push a tag, or start the `release` workflow by hand with a tag as input.
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-the workflow builds three jobs and uploads the installers to the release for that tag:
+the workflow builds three jobs:
 
-- macos-apple-silicon: `.dmg` (aarch64)
-- macos-intel: `.dmg` (x86_64)
+- macos-apple-silicon: the `.app` bundle, signed ad hoc, then a `.dmg` and a `.zip`
+- macos-intel: the same for intel macs
 - windows: `.msi` and `.exe` (nsis)
+
+the mac jobs sign with `codesign --sign -` and then check it with
+`codesign --verify --deep --strict`. the job stops if the check fails.
 
 ## files
 
