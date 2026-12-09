@@ -17,11 +17,15 @@
     "#gear.show{display:flex}",
     "#gear:hover{color:#e9e9e9;border-color:#3a3a3a}",
     "#gear svg{width:15px;height:15px}",
+    "#verTag{position:fixed;left:10px;bottom:4px;font-size:9px;line-height:1;letter-spacing:.14em;" +
+      "color:#4f4f4f;pointer-events:none;user-select:none}",
+    "body.light #verTag{color:#8a8a8a}",
     "#panel{position:fixed;top:43px;right:11px;z-index:21;width:234px;max-width:calc(100vw - 22px);" +
       "background:#191919;border:1px solid #2c2c2c;border-radius:2px;padding:14px;display:none;" +
       "flex-direction:column;gap:14px;font-size:11px;letter-spacing:.04em;color:#c4c4c4}",
     "#panel.open{display:flex}",
     ".prow{display:flex;flex-direction:column;gap:7px}",
+    ".prow.hide{display:none}",
     ".plabel{font-size:9px;letter-spacing:.16em;color:#5f5f5f}",
     ".seg{display:flex;border:1px solid #3a3a3a;border-radius:2px}",
     ".seg button{flex:1;background:transparent;border:0;padding:6px 8px;font-family:inherit;" +
@@ -42,7 +46,6 @@
     ".crow button:disabled{color:#5f5f5f;cursor:default}",
     "#done{display:none;font-size:10px;color:#8d8d8d;line-height:1.5}",
     "#done.open{display:block}",
-    "#ver{font-size:9px;letter-spacing:.12em;color:#5f5f5f;border-top:1px solid #242424;padding-top:10px}",
     "body.light{background:#ececec;color:#1f1f1f}",
     "body.light .landbrand{color:#1f1f1f}",
     "body.light .landtag{color:#6b6b6b}",
@@ -107,8 +110,7 @@
     "body.light #confirm{border-color:#dcdcdc}",
     "body.light .crow button{color:#333;border-color:#c4c4c4}",
     "body.light .crow button:hover{color:#000;border-color:#8a8a8a}",
-    "body.light #done{color:#5f5f5f}",
-    "body.light #ver{color:#8a8a8a;border-color:#dcdcdc}"
+    "body.light #done{color:#5f5f5f}"
   ].join("\n");
 
   var MARKUP =
@@ -122,6 +124,12 @@
     '<div id="panel" role="dialog" aria-label="settings">' +
     '<div class="prow"><div class="plabel">theme</div><div class="seg">' +
     '<button type="button" id="thDark">dark</button><button type="button" id="thLight">light</button></div></div>' +
+    '<div class="prow hide" id="trayRow"><div class="plabel">close to tray</div><div class="seg">' +
+    '<button type="button" id="trayOff">off</button><button type="button" id="trayOn">on</button></div>' +
+    '<div class="pnote">hides the window when you close it.</div></div>' +
+    '<div class="prow hide" id="dockRow"><div class="plabel">stay in dock</div><div class="seg">' +
+    '<button type="button" id="dockOff">off</button><button type="button" id="dockOn">on</button></div>' +
+    '<div class="pnote">keeps the app running when you close the window.</div></div>' +
     '<div class="prow"><div class="plabel">app</div>' +
     '<button type="button" id="uninstall">uninstall saintmeter</button>' +
     '<div class="pnote">removes the app, its settings and its data.</div></div>' +
@@ -129,7 +137,6 @@
     '<button type="button" id="yesRemove">yes, uninstall</button>' +
     '<button type="button" id="noRemove">cancel</button></div></div>' +
     '<div id="done">saintmeter is removed. closing.</div>' +
-    '<div id="ver">version</div>' +
     "</div>";
 
   function readTheme() {
@@ -138,6 +145,14 @@
     } catch (e) {
       return "dark";
     }
+  }
+
+  function showMeter() {
+    var landing = document.getElementById("landing");
+    var app = document.getElementById("app");
+    if (landing) landing.classList.add("hide");
+    if (app) app.classList.remove("hide");
+    window.dispatchEvent(new Event("resize"));
   }
 
   function start() {
@@ -151,16 +166,28 @@
     holder.innerHTML = MARKUP;
     while (holder.firstChild) document.body.appendChild(holder.firstChild);
 
+    var tag = document.createElement("div");
+    tag.id = "verTag";
+    tag.textContent = "";
+    document.body.appendChild(tag);
+
+    showMeter();
+
     var gear = document.getElementById("gear");
     var panel = document.getElementById("panel");
     var thDark = document.getElementById("thDark");
     var thLight = document.getElementById("thLight");
+    var trayRow = document.getElementById("trayRow");
+    var dockRow = document.getElementById("dockRow");
+    var trayOff = document.getElementById("trayOff");
+    var trayOn = document.getElementById("trayOn");
+    var dockOff = document.getElementById("dockOff");
+    var dockOn = document.getElementById("dockOn");
     var unBtn = document.getElementById("uninstall");
     var confirmBox = document.getElementById("confirm");
     var yesBtn = document.getElementById("yesRemove");
     var noBtn = document.getElementById("noRemove");
     var doneEl = document.getElementById("done");
-    var verEl = document.getElementById("ver");
 
     function applyTheme(name) {
       var light = name === "light";
@@ -177,6 +204,17 @@
     applyTheme(readTheme());
     thDark.addEventListener("click", function () { applyTheme("dark"); });
     thLight.addEventListener("click", function () { applyTheme("light"); });
+
+    function setPref(key, on, btnOn, btnOff) {
+      btnOn.classList.toggle("on", on);
+      btnOff.classList.toggle("on", !on);
+      T.core.invoke("set_pref", { key: key, value: on }).catch(function () {});
+    }
+
+    function wirePref(key, btnOn, btnOff) {
+      btnOn.addEventListener("click", function () { setPref(key, true, btnOn, btnOff); });
+      btnOff.addEventListener("click", function () { setPref(key, false, btnOn, btnOff); });
+    }
 
     function closePanel() {
       panel.classList.remove("open");
@@ -226,10 +264,27 @@
     });
 
     T.core.invoke("app_version").then(function (v) {
-      verEl.textContent = "version " + v;
-    }).catch(function () {
-      verEl.textContent = "version unknown";
-    });
+      tag.textContent = v;
+    }).catch(function () {});
+
+    T.core.invoke("get_prefs").then(function (p) {
+      if (!p) return;
+      trayOn.classList.toggle("on", p.close_to_tray === true);
+      trayOff.classList.toggle("on", p.close_to_tray !== true);
+      dockOn.classList.toggle("on", p.stay_in_dock === true);
+      dockOff.classList.toggle("on", p.stay_in_dock !== true);
+    }).catch(function () {});
+
+    wirePref("close_to_tray", trayOn, trayOff);
+    wirePref("stay_in_dock", dockOn, dockOff);
+
+    T.core.invoke("platform").then(function (os) {
+      if (os === "windows") {
+        trayRow.classList.remove("hide");
+      } else if (os === "macos") {
+        dockRow.classList.remove("hide");
+      }
+    }).catch(function () {});
 
     gear.classList.add("show");
   }
