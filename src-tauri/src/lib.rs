@@ -299,8 +299,8 @@ pub fn run() {
                     .map(|p| p.clone())
                     .unwrap_or_default();
 
-                if let Ok(scale) = window.scale_factor() {
-                    let size = window.inner_size().to_logical::<f64>(scale);
+                if let (Ok(scale), Ok(size)) = (window.scale_factor(), window.inner_size()) {
+                    let size = size.to_logical::<f64>(scale);
                     if size.width >= 720.0 && size.height >= 520.0 {
                         prefs.window_w = Some(size.width);
                         prefs.window_h = Some(size.height);
