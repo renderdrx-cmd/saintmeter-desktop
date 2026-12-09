@@ -39,6 +39,9 @@
     "#resetBox{display:none;flex-direction:column;gap:10px;border-top:1px solid #242424;padding-top:12px}",
     "#resetBox.open{display:flex}",
     ".pnote{font-size:10px;color:#5f5f5f;line-height:1.5}",
+    ".pstat{font-size:10px;color:#8d8d8d;line-height:1.5}",
+    "#panel{max-height:calc(100vh - 54px);overflow-y:auto}",
+    "@media (max-height:600px){.prow .pnote{display:none}#panel{gap:10px}.prow{gap:5px}}",
     "#confirm{display:none;flex-direction:column;gap:10px;border-top:1px solid #242424;padding-top:12px}",
     "#confirm.open{display:flex}",
     ".crow{display:flex;gap:16px}",
@@ -112,10 +115,23 @@
     "body.light #uninstall:hover,body.light #resetBtn:hover{color:#000;border-color:#8a8a8a}",
     "body.light #resetBox{border-color:#dcdcdc}",
     "body.light .pnote{color:#8a8a8a}",
+    "body.light .pstat{color:#7a7a7a}",
     "body.light #confirm{border-color:#dcdcdc}",
     "body.light .crow button{color:#333;border-color:#c4c4c4}",
     "body.light .crow button:hover{color:#000;border-color:#8a8a8a}",
-    "body.light #done{color:#5f5f5f}"
+    "body.light #done{color:#5f5f5f}",
+    "#updbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;align-items:center;" +
+      "justify-content:center;gap:12px;height:26px;background:#141414;border-top:1px solid #242424;" +
+      "font-size:10px;letter-spacing:.08em;color:#8d8d8d}",
+    "#updbar.show{display:flex}",
+    "#updbar button{background:transparent;border:0;padding:0 0 1px;font-family:inherit;font-size:10px;" +
+      "letter-spacing:.08em;color:#c4c4c4;border-bottom:1px solid #3a3a3a;cursor:pointer}",
+    "#updbar button:hover{color:#fff;border-color:#6e6e6e}",
+    "#updlater{display:none}",
+    "body.has-updbar #app{padding-bottom:48px}",
+    "body.light #updbar{background:#e4e4e4;border-color:#d4d4d4;color:#6b6b6b}",
+    "body.light #updbar button{color:#333;border-color:#c4c4c4}",
+    "body.light #updbar button:hover{color:#000;border-color:#8a8a8a}"
   ].join("\n");
 
   var MARKUP =
@@ -139,6 +155,11 @@
     '<div class="pnote">keeps the app running when you close the window.</div></div>' +
     '<div class="prow"><div class="plabel">silent switch hint</div><div class="seg">' +
     '<button type="button" id="shOff">off</button><button type="button" id="shOn">on</button></div></div>' +
+    '<div class="prow"><div class="plabel">download updates automatically</div><div class="seg">' +
+    '<button type="button" id="updDlOff">off</button><button type="button" id="updDlOn">on</button></div></div>' +
+    '<div class="prow"><div class="plabel">install updates automatically</div><div class="seg">' +
+    '<button type="button" id="updInOff">off</button><button type="button" id="updInOn">on</button></div></div>' +
+    '<div class="prow"><div class="plabel">version</div><div class="pstat" id="updState">checking</div></div>' +
     '<div class="prow"><div class="plabel">app</div>' +
     '<button type="button" id="uninstall">uninstall saintmeter</button>' +
     '<div class="pnote">removes the app, its settings and its data.</div></div>' +
@@ -152,7 +173,10 @@
     '<div id="resetBox"><div>put all settings back to their defaults?</div><div class="crow">' +
     '<button type="button" id="yesReset">yes, reset</button>' +
     '<button type="button" id="noReset">cancel</button></div></div>' +
-    "</div>";
+    "</div>" +
+    '<div id="updbar"><span id="updtext"></span>' +
+    '<button type="button" id="updact">restart</button>' +
+    '<button type="button" id="updlater">later</button></div>';
 
   function readTheme() {
     var v = "";
@@ -209,6 +233,22 @@
     var yesReset = document.getElementById("yesReset");
     var noReset = document.getElementById("noReset");
     var meterVer = document.getElementById("meterVer");
+    var updDlOff = document.getElementById("updDlOff");
+    var updDlOn = document.getElementById("updDlOn");
+    var updInOff = document.getElementById("updInOff");
+    var updInOn = document.getElementById("updInOn");
+    var updState = document.getElementById("updState");
+    var updBar = document.getElementById("updbar");
+    var updText = document.getElementById("updtext");
+    var updAct = document.getElementById("updact");
+    var updLater = document.getElementById("updlater");
+
+    var autoDownload = true;
+    var autoInstall = false;
+    var appVer = "";
+    var upd = { state: "idle", version: "", update: null, ask: false };
+    var updaterApi = T && T.updater ? T.updater : null;
+    var processApi = T && T.process ? T.process : null;
 
     var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
     var currentTheme = readTheme();
@@ -296,6 +336,9 @@
       yesReset.textContent = "resetting";
       setHintPref(true);
       applyTheme("dark");
+      autoDownload = true;
+      autoInstall = false;
+      showUpdPrefs();
       trayOn.classList.remove("on");
       trayOff.classList.add("on");
       dockOn.classList.add("on");
@@ -309,6 +352,179 @@
         yesReset.textContent = "yes, reset";
       });
     });
+
+    // updates: check, download, install. every step can fail and the app stays open.
+    function updLabel() {
+      if (upd.state === "checking") return "checking";
+      if (upd.state === "uptodate") return "up to date";
+      if (upd.state === "available") return "update available";
+      if (upd.state === "downloading") return "downloading v" + upd.version;
+      if (upd.state === "ready") return "update ready";
+      if (upd.state === "installing") return "installing v" + upd.version;
+      if (upd.state === "failed") return "update failed";
+      return "";
+    }
+
+    function renderBar() {
+      var show = false, text = "", act = "", later = false;
+      if (upd.state === "available") {
+        show = true; text = "v" + upd.version + " available"; act = "download";
+      } else if (upd.state === "downloading") {
+        show = true; text = "downloading v" + upd.version;
+      } else if (upd.state === "ready") {
+        show = true;
+        text = upd.ask ? "restart now? a track is loaded" : "v" + upd.version + " ready";
+        act = "restart";
+        later = upd.ask;
+      } else if (upd.state === "installing") {
+        show = true; text = "installing v" + upd.version;
+      } else if (upd.state === "failed") {
+        show = true; text = "update failed"; act = "retry";
+      }
+      updBar.classList.toggle("show", show);
+      document.body.classList.toggle("has-updbar", show);
+      updText.textContent = text;
+      updAct.textContent = act;
+      updAct.style.display = act ? "" : "none";
+      updLater.style.display = later ? "inline" : "none";
+    }
+
+    function render() {
+      renderBar();
+      var line = updLabel();
+      updState.textContent = (appVer ? "v" + appVer + " \u00b7 " : "") + line;
+    }
+
+    function showUpdPrefs() {
+      updDlOn.classList.toggle("on", autoDownload);
+      updDlOff.classList.toggle("on", !autoDownload);
+      updInOn.classList.toggle("on", autoInstall);
+      updInOff.classList.toggle("on", !autoInstall);
+    }
+
+    // a loaded track or a running playback blocks every automatic restart
+    function busy() {
+      var p = document.getElementById("play");
+      return !!(p && !p.disabled);
+    }
+
+    function doCheck() {
+      if (!updaterApi || !updaterApi.check) {
+        upd.state = "uptodate";
+        render();
+        return;
+      }
+      upd.state = "checking";
+      render();
+      updaterApi.check().then(function (u) {
+        if (!u) {
+          upd.state = "uptodate";
+          render();
+          return;
+        }
+        upd.update = u;
+        upd.version = u.version || "";
+        if (autoDownload) doDownload();
+        else {
+          upd.state = "available";
+          render();
+        }
+      }).catch(function () {
+        upd.state = "failed";
+        render();
+      });
+    }
+
+    function doDownload() {
+      if (!upd.update) {
+        doCheck();
+        return;
+      }
+      upd.state = "downloading";
+      render();
+      upd.update.download(function () {}).then(function () {
+        upd.state = "ready";
+        render();
+        if (autoInstall) tryAutoInstall();
+      }).catch(function () {
+        upd.state = "failed";
+        render();
+      });
+    }
+
+    function doInstall() {
+      if (!upd.update) return;
+      upd.state = "installing";
+      render();
+      upd.update.install().then(function () {
+        if (processApi && processApi.relaunch) processApi.relaunch();
+      }).catch(function () {
+        upd.state = "failed";
+        render();
+      });
+    }
+
+    function tryAutoInstall() {
+      if (!autoInstall || upd.state !== "ready") return;
+      if (busy()) {
+        setTimeout(tryAutoInstall, 5000);
+        return;
+      }
+      doInstall();
+    }
+
+    updAct.addEventListener("click", function () {
+      if (upd.state === "available") {
+        doDownload();
+        return;
+      }
+      if (upd.state === "failed") {
+        doCheck();
+        return;
+      }
+      if (upd.state === "ready") {
+        if (busy() && !upd.ask) {
+          upd.ask = true;
+          render();
+          return;
+        }
+        doInstall();
+      }
+    });
+
+    updLater.addEventListener("click", function () {
+      upd.ask = false;
+      render();
+    });
+
+    updDlOn.addEventListener("click", function () {
+      autoDownload = true;
+      showUpdPrefs();
+      T.core.invoke("set_pref", { key: "auto_download", value: true }).catch(function () {});
+      if (upd.state === "available") doDownload();
+    });
+
+    updDlOff.addEventListener("click", function () {
+      autoDownload = false;
+      showUpdPrefs();
+      T.core.invoke("set_pref", { key: "auto_download", value: false }).catch(function () {});
+    });
+
+    updInOn.addEventListener("click", function () {
+      autoInstall = true;
+      showUpdPrefs();
+      T.core.invoke("set_pref", { key: "auto_install", value: true }).catch(function () {});
+      tryAutoInstall();
+    });
+
+    updInOff.addEventListener("click", function () {
+      autoInstall = false;
+      showUpdPrefs();
+      T.core.invoke("set_pref", { key: "auto_install", value: false }).catch(function () {});
+    });
+
+    showUpdPrefs();
+    render();
 
     gear.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -352,7 +568,9 @@
     });
 
     T.core.invoke("app_version").then(function (v) {
+      appVer = v;
       if (meterVer) meterVer.textContent = "v" + v;
+      render();
     }).catch(function () {});
 
     T.core.invoke("get_prefs").then(function (p) {
@@ -361,7 +579,14 @@
       trayOff.classList.toggle("on", p.close_to_tray !== true);
       dockOn.classList.toggle("on", p.stay_in_dock === true);
       dockOff.classList.toggle("on", p.stay_in_dock !== true);
-    }).catch(function () {});
+      autoDownload = p.auto_download !== false;
+      autoInstall = p.auto_install === true;
+      showUpdPrefs();
+      setTimeout(doCheck, 2500);
+    }).catch(function () {
+      showUpdPrefs();
+      setTimeout(doCheck, 2500);
+    });
 
     wirePref("close_to_tray", trayOn, trayOff, function () {
       trayOff.classList.add("on");
