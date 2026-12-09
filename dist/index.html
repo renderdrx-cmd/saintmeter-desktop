@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>saintmeter — lufs, true peak and loudness</title>
+<meta name="description" content="measure lufs, true peak and loudness range of a wav or mp3 in the browser. compare a reference track, see genre targets and streaming changes. files stay on your device.">
+<link rel="canonical" href="https://saintmeter-v8gxod.freebuff.site/">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="saintmeter">
+<meta property="og:title" content="saintmeter — lufs, true peak and loudness">
+<meta property="og:description" content="measure lufs, true peak and loudness range of a wav or mp3 in the browser. compare a reference track, see genre targets and streaming changes. files stay on your device.">
+<meta property="og:url" content="https://saintmeter-v8gxod.freebuff.site/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="saintmeter — lufs, true peak and loudness">
+<meta name="twitter:description" content="measure lufs, true peak and loudness range of a wav or mp3 in the browser. compare a reference track, see genre targets and streaming changes. files stay on your device.">
+<meta name="theme-color" content="#191919">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#191919;
+    color:#e9e9e9;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
+
+  /* landing */
+  #landing{
+    height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:20px;padding:26px 30px;text-align:center;
+  }
+  #landing.hide{display:none}
+  .landbrand{
+    font-size:14px;font-weight:600;letter-spacing:.3em;color:#e9e9e9;
+  }
+  .landtag{font-size:12px;letter-spacing:.04em;color:#6f6f6f}
+  .actions{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:6px}
+
+  .textbtn{
+    background:transparent;border:0;padding:0 0 3px;
+    color:#c4c4c4;font-family:inherit;font-size:11px;letter-spacing:.06em;
+    border-bottom:1px solid #3a3a3a;cursor:pointer;
+    transition:color .15s,border-color .15s;
+  }
+  .textbtn:hover{color:#fff;border-color:#6e6e6e}
+
+  .dl{position:relative;display:inline-flex;border:1px solid #3a3a3a;border-radius:2px}
+  .dlmain{
+    background:transparent;border:0;color:#c4c4c4;
+    font-family:inherit;font-size:11px;letter-spacing:.06em;
+    padding:7px 12px;cursor:pointer;
+    transition:color .15s;
+  }
+  .dlmain:hover{color:#fff}
+  .dlmain.off{color:#5f5f5f;cursor:default}
+  .dlmain.off:hover{color:#5f5f5f}
+  .dlmore{
+    background:transparent;border:0;border-left:1px solid #3a3a3a;
+    color:#8d8d8d;padding:0 8px;cursor:pointer;
+    display:flex;align-items:center;
+  }
+  .dlmore:hover{color:#e9e9e9}
+  .dlmenu{
+    display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:100%;
+    background:#191919;border:1px solid #2c2c2c;border-radius:2px;
+    flex-direction:column;z-index:5;
+  }
+  .dlmenu.open{display:flex}
+  .dlmenu button{
+    background:transparent;border:0;text-align:left;
+    padding:7px 12px;font-family:inherit;font-size:11px;letter-spacing:.06em;
+    color:#8d8d8d;cursor:pointer;white-space:nowrap;
+  }
+  .dlmenu button:hover{color:#e9e9e9}
+
+  /* meter */
+  #app{
+    height:100%;
+    display:grid;
+    grid-template-rows:auto auto 1fr auto;
+    padding:26px 30px 22px;
+  }
+  #app.hide{display:none}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:14px}
+  .brand{
+    font-size:11px;letter-spacing:.22em;
+    color:#7d7d7d;font-weight:600;
+  }
+  .hgroup{display:flex;align-items:baseline;gap:12px;max-width:60%}
+  .file{
+    font-size:12px;color:#6f6f6f;max-width:60%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .hgroup .file{max-width:none}
+
+  #tabs{display:flex;gap:18px;padding-bottom:14px}
+  .tab{
+    background:transparent;border:0;border-bottom:1px solid transparent;
+    padding:0 0 5px;margin-bottom:-1px;
+    font-family:inherit;font-size:11px;letter-spacing:.06em;
+    color:#6f6f6f;cursor:pointer;
+    transition:color .15s,border-color .15s;
+  }
+  .tab:hover{color:#c4c4c4}
+  .tab.is-active{color:#e9e9e9;border-color:#6e6e6e}
+
+  #viewBasic{display:flex;align-items:center;justify-content:center;min-height:0}
+  #viewBasic.hide{display:none}
+  .bwrap{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .verdict{font-size:26px;font-weight:400;letter-spacing:.01em;color:#e9e9e9}
+  .verdict.warn{color:#c9a227}
+  .verdict.empty{color:#8d8d8d;cursor:pointer}
+  .verdict.empty:hover{color:#bdbdbd}
+  #basicSub{font-size:9px;letter-spacing:.06em;color:#4f4f4f}
+  .bpairs{display:flex;gap:56px;margin-top:26px}
+  .bpairs.hide{display:none}
+  .bpairs .v{font-size:19px}
+
+  #viewAdv{display:grid;grid-template-rows:1fr auto;min-height:0}
+  #viewAdv.hide{display:none}
+  .chartwrap{position:relative;min-height:0}
+  canvas{display:block;width:100%;height:100%}
+
+  #empty{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    text-align:center;
+    border:1px solid #2c2c2c;
+    border-radius:2px;
+    color:#5f5f5f;font-size:12px;letter-spacing:.06em;
+    cursor:pointer;
+    transition:border-color .15s,color .15s;
+  }
+  #empty:hover,#empty.over{border-color:#4a4a4a;color:#8d8d8d}
+  #empty.hide{display:none}
+  #empty .sub{font-size:9px;letter-spacing:.06em;color:#4f4f4f}
+
+  footer{
+    display:flex;align-items:center;gap:18px;
+    padding-top:22px;
+  }
+  #play{
+    width:38px;height:38px;flex:0 0 auto;
+    border:1px solid #3a3a3a;border-radius:50%;
+    background:transparent;color:#d8d8d8;
+    font-size:12px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:border-color .15s,color .15s;
+  }
+  #play:hover:not(:disabled){border-color:#5c5c5c;color:#fff}
+  #play:disabled{opacity:.35;cursor:default}
+  #time{
+    font-size:12px;color:#6f6f6f;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.02em;
+  }
+  .stats{margin-left:auto;display:flex;gap:34px}
+  .stat{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+  .stat .v{
+    font-size:19px;font-weight:500;color:#e9e9e9;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+    line-height:1;
+  }
+  .stat .v.warn{color:#c9a227}
+  .stat .k{
+    font-size:9px;letter-spacing:.16em;color:#5f5f5f;
+  }
+
+  #app.basic #time,#app.basic .stats{display:none}
+  #app.basic footer{padding-top:16px}
+
+  /* meta block: reference, target, streaming */
+  #meta{
+    display:flex;flex-direction:column;gap:14px;
+    border-top:1px solid #242424;
+    padding-top:16px;
+  }
+  .mrow{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  .tag{
+    font-size:9px;letter-spacing:.16em;
+    color:#5f5f5f;padding-bottom:3px;
+  }
+  .sel{position:relative;display:inline-flex}
+  select{
+    -webkit-appearance:none;appearance:none;
+    background:#191919;border:1px solid #3a3a3a;border-radius:2px;
+    color:#c4c4c4;font-family:inherit;font-size:11px;
+    padding:4px 24px 4px 8px;cursor:pointer;
+  }
+  select:hover{border-color:#4a4a4a;color:#e9e9e9}
+  .chev{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    font-size:8px;color:#6f6f6f;pointer-events:none;
+  }
+  .link{
+    background:transparent;border:0;padding:0 0 3px;
+    color:#8d8d8d;font-family:inherit;font-size:11px;letter-spacing:.04em;
+    border-bottom:1px solid #333;cursor:pointer;
+    transition:color .15s,border-color .15s;
+  }
+  .link:hover{color:#e9e9e9;border-color:#5c5c5c}
+
+  .stat.sm .v{font-size:13px;color:#cfcfcf;letter-spacing:0}
+  .stat.sm .k{letter-spacing:.14em}
+  .stat.sm .v.warn{color:#c9a227}
+
+  .refStats{display:flex;gap:26px;margin-left:6px}
+  .refStats .stat{gap:4px}
+  .refStats .v{font-size:13px}
+  .refStats .v.warn{color:#c9a227}
+  .line{display:flex;align-items:baseline;gap:6px}
+  .dd{
+    font-size:11px;color:#7d7d7d;
+    font-variant-numeric:tabular-nums;letter-spacing:.01em;
+  }
+  .dd.warn{color:#c9a227}
+  #meta .file{max-width:none}
+  #meta .stat{margin-left:0}
+
+  .svcs{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:0 20px;flex:1;min-width:0;
+  }
+  .svc{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .svc .v{
+    font-size:12px;color:#bdbdbd;
+    font-variant-numeric:tabular-nums;line-height:1;
+  }
+  .svc .v.warn{color:#c9a227}
+  .svc .n{
+    font-size:9px;letter-spacing:.12em;color:#5f5f5f;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  #hint{
+    position:fixed;left:18px;bottom:92px;
+    display:flex;align-items:center;gap:8px;
+    background:#191919;border:1px solid #2c2c2c;border-radius:2px;
+    padding:7px 10px;
+    font-size:11px;letter-spacing:.02em;color:#8d8d8d;
+    cursor:pointer;
+  }
+  #hint svg{width:13px;height:13px;flex:0 0 auto;color:#8d8d8d}
+  #hint.hide{display:none}
+  .hide{display:none}
+
+  @media (max-width:560px){
+    #app{padding:20px 18px 18px}
+    #landing{padding:20px 18px}
+    .stats{gap:22px}
+    .stat .v{font-size:16px}
+    .stat.sm .v{font-size:13px}
+    .file{max-width:45%}
+    .hgroup{max-width:55%;gap:8px}
+    #meta{gap:12px;padding-top:14px}
+    .mrow{gap:12px 16px}
+    #refRow .refStats{width:100%;margin-left:0;gap:22px;justify-content:flex-start}
+    .refStats .v{font-size:12px}
+    .svcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;flex-basis:100%}
+    #hint{left:18px;right:18px;bottom:84px}
+    .verdict{font-size:22px}
+    .bpairs{gap:44px;margin-top:22px}
+    .bpairs .v{font-size:17px}
+  }
+  @media (max-height:680px){
+    #app{padding-top:18px;padding-bottom:16px}
+    header{padding-bottom:12px}
+    #tabs{padding-bottom:12px}
+    footer{padding-top:14px}
+    #meta{gap:10px;padding-top:12px}
+    #landing{gap:16px}
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"saintmeter","url":"https://saintmeter-v8gxod.freebuff.site/","description":"loudness meter for lufs, true peak and loudness range. compare a reference track, check genre targets and streaming changes. runs in the browser, files stay on your device.","applicationCategory":"MultimediaApplication","operatingSystem":"any","browserRequirements":"requires javascript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en"}
+</script>
+</head>
+<body>
+<h1 class="sr-only">saintmeter — lufs, true peak and loudness meter</h1>
+<h2 class="sr-only">landing</h2>
+
+<div id="landing">
+  <div class="landbrand">saintmeter</div>
+  <div class="landtag">loudness meter for wav and mp3</div>
+  <div class="actions">
+    <button class="textbtn" id="useOnline" type="button">use online</button>
+    <div class="dl">
+      <button class="dlmain off" id="dlBtn" type="button" aria-disabled="true">download for desktop</button>
+      <button class="dlmore" id="dlMore" type="button" aria-label="choose platform" aria-expanded="false">
+        <svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4l2.5 2.5 2.5-2.5"/></svg>
+      </button>
+      <div class="dlmenu" id="dlMenu">
+        <button type="button" data-os="mac">mac</button>
+        <button type="button" data-os="windows">windows</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <div class="brand">saintmeter</div>
+    <div class="hgroup">
+      <span class="tag">main</span>
+      <span class="file" id="fileName">no track</span>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button class="tab is-active" id="tabBasic" type="button">basic</button>
+    <button class="tab" id="tabAdv" type="button">advanced</button>
+  </nav>
+
+  <div id="viewBasic">
+    <div class="bwrap">
+      <div class="verdict empty" id="verdict">drop a file</div>
+      <div id="basicSub">files stay on your device</div>
+      <div class="bpairs hide" id="basicPairs">
+        <div class="stat"><span class="v" id="bPeak">&ndash;</span><span class="k">true peak</span></div>
+        <div class="stat"><span class="v" id="bLufs">&ndash;</span><span class="k">avg lufs</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewAdv" class="hide">
+    <div class="chartwrap">
+      <canvas id="chart"></canvas>
+      <div id="empty"><span>drop a file</span><span class="sub">files stay on your device</span></div>
+    </div>
+
+    <section id="meta">
+      <div class="mrow" id="genreRow">
+        <span class="tag">genre</span>
+        <span class="sel">
+          <select id="genre" aria-label="genre">
+            <option value="-8" selected>techno / house</option>
+            <option value="-9">hiphop / trap</option>
+            <option value="-10">pop</option>
+            <option value="-11">rock</option>
+            <option value="-13">lofi</option>
+            <option value="-16">ambient / classical</option>
+            <option value="-16">podcast</option>
+          </select>
+          <span class="chev">&#9662;</span>
+        </span>
+        <div class="stats" style="margin-left:auto;gap:30px">
+          <div class="stat sm"><span class="v" id="targetVal">-8.0</span><span class="k">target</span></div>
+          <div class="stat sm"><span class="v" id="targetDiff">&ndash;</span><span class="k">vs target</span></div>
+        </div>
+      </div>
+
+      <div class="mrow" id="refRow">
+        <span class="tag">ref</span>
+        <span class="file" id="refName">none</span>
+        <button class="link" id="addRef" type="button">+ reference</button>
+        <button class="link hide" id="delRef" type="button" aria-label="remove reference">&times;</button>
+        <div class="refStats hide" id="refStats">
+          <div class="stat sm"><span class="line"><span class="v" id="rI">&ndash;</span><span class="dd" id="dI">&ndash;</span></span><span class="k">lufs</span></div>
+          <div class="stat sm"><span class="line"><span class="v" id="rP">&ndash;</span><span class="dd" id="dP">&ndash;</span></span><span class="k">dbtp</span></div>
+          <div class="stat sm"><span class="line"><span class="v" id="rL">&ndash;</span><span class="dd" id="dL">&ndash;</span></span><span class="k">lra</span></div>
+        </div>
+      </div>
+
+      <div class="mrow" id="svcRow">
+        <span class="tag">streaming</span>
+        <div class="svcs" id="svcs"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <button id="play" disabled aria-label="play">&#9654;</button>
+    <div id="time">0:00 / 0:00</div>
+    <div class="stats">
+      <div class="stat"><span class="v" id="vI">&ndash;</span><span class="k">lufs</span></div>
+      <div class="stat"><span class="v" id="vP">&ndash;</span><span class="k">dbtp</span></div>
+      <div class="stat"><span class="v" id="vL">&ndash;</span><span class="k">lra</span></div>
+    </div>
+  </footer>
+</div>
+
+<div id="hint" class="hide" role="status">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2.5 6h2L8 3.2v9.6L4.5 10h-2z"/>
+    <path d="M10.5 6.2a2.6 2.6 0 0 1 0 3.6"/>
+  </svg>
+  <span>no sound? check the silent switch</span>
+</div>
+
+<input type="file" id="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden>
+<input type="file" id="fileRef" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden>
+
+<script>
+(function(){
+  "use strict";
+
+  var DOWNLOADS = { mac: "", windows: "" };
+
+  var $ = function(s){ return document.querySelector(s); };
+  var canvas = $("#chart"), ctx2d = canvas.getContext("2d");
+  var emptyEl = $("#empty"), fileEl = $("#file"), nameEl = $("#fileName");
+  var playBtn = $("#play"), timeEl = $("#time");
+  var vI = $("#vI"), vP = $("#vP"), vL = $("#vL");
+
+  var landingEl = $("#landing"), appEl = $("#app");
+  var useOnlineBtn = $("#useOnline");
+  var dlBtn = $("#dlBtn"), dlMore = $("#dlMore"), dlMenu = $("#dlMenu");
+  var tabBasic = $("#tabBasic"), tabAdv = $("#tabAdv");
+  var viewBasic = $("#viewBasic"), viewAdv = $("#viewAdv");
+  var verdictEl = $("#verdict"), basicSub = $("#basicSub"), basicPairs = $("#basicPairs");
+  var bPeak = $("#bPeak"), bLufs = $("#bLufs");
+
+  var refEl = $("#fileRef"), refNameEl = $("#refName");
+  var addRefBtn = $("#addRef"), delRefBtn = $("#delRef"), refStatsEl = $("#refStats");
+  var rI = $("#rI"), rP = $("#rP"), rL = $("#rL");
+  var dI = $("#dI"), dP = $("#dP"), dL = $("#dL");
+  var genreEl = $("#genre"), targetVal = $("#targetVal"), targetDiff = $("#targetDiff");
+  var svcBox = $("#svcs");
+
+  var hintEl = $("#hint"), hintTimer = 0, hintShown = false;
+
+  var ac = null, buffer = null, srcNode = null, gainNode = null;
+  var playing = false, startedAt = 0, offset = 0, rafId = 0;
+  var A = null;
+  var refBuffer = null, RA = null;
+
+  var SERVICES = [
+    ["spotify", -14], ["apple music", -16], ["youtube", -14],
+    ["amazon music", -14], ["tidal", -14], ["deezer", -15]
+  ];
+  var svcVals = [];
+
+  var TARGET = -8;
+  var Y_MIN = -36, Y_MAX = 0;
+  var chosenOS = "desktop";
+
+  function fmtTime(s){
+    if (!isFinite(s) || s < 0) s = 0;
+    var m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function num(v){
+    return isFinite(v) ? v.toFixed(1) : "\u2013";
+  }
+
+  function signed(v){
+    if (!isFinite(v)) return "\u2013";
+    return (v < 0 ? "-" : "+") + Math.abs(v).toFixed(1);
+  }
+
+  function isIOS(){
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  }
+
+  function detectOS(){
+    var ua = navigator.userAgent || "";
+    var touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    if (/iPhone|iPad|iPod|Android|Mobile/i.test(ua) || touchMac) return "desktop";
+    if (/Mac OS X|Macintosh/i.test(ua)) return "mac";
+    if (/Windows/i.test(ua)) return "windows";
+    return "desktop";
+  }
+
+  function applyOS(){
+    dlBtn.textContent = "download for " + chosenOS;
+    var url = DOWNLOADS[chosenOS] || "";
+    var off = url === "";
+    dlBtn.classList.toggle("off", off);
+    dlBtn.setAttribute("aria-disabled", off ? "true" : "false");
+  }
+
+  function showHint(){
+    hintEl.classList.remove("hide");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ hintEl.classList.add("hide"); }, 6500);
+  }
+
+  function ensureCtx(){
+    if (!ac) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      ac = new AC();
+    }
+    return ac;
+  }
+
+  function kWeight(channel, fs){
+    var f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;
+    var K = Math.tan(Math.PI * f0 / fs);
+    var Vh = Math.pow(10, G / 20);
+    var Vb = Math.pow(Vh, 0.4996667741545416);
+    var a0 = 1 + K / Q + K * K;
+    var b0 = (Vh + Vb * K / Q + K * K) / a0;
+    var b1 = 2 * (K * K - Vh) / a0;
+    var b2 = (Vh - Vb * K / Q + K * K) / a0;
+    var a1 = 2 * (K * K - 1) / a0;
+    var a2 = (1 - K / Q + K * K) / a0;
+
+    var f1 = 38.13547087602444, Q1 = 0.5003270373238773;
+    var K1 = Math.tan(Math.PI * f1 / fs);
+    var d0 = 1 + K1 / Q1 + K1 * K1;
+    var c0 = 1, c1 = -2, c2 = 1;
+    var d1 = 2 * (K1 * K1 - 1) / d0;
+    var d2 = (1 - K1 / Q1 + K1 * K1) / d0;
+
+    var n = channel.length;
+    var out = new Float32Array(n);
+    var x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    var i, x, y;
+    for (i = 0; i < n; i++) {
+      x = channel[i];
+      y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      out[i] = y;
+    }
+    x1 = x2 = y1 = y2 = 0;
+    for (i = 0; i < n; i++) {
+      x = out[i];
+      y = c0 * x + c1 * x1 + c2 * x2 - d1 * y1 - d2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      out[i] = y;
+    }
+    return out;
+  }
+
+  function truePeak(channels){
+    var peak = 0, c, i, n;
+    for (c = 0; c < channels.length; c++) {
+      var ch = channels[c];
+      for (i = 0; i < ch.length; i++) {
+        var v = ch[i] < 0 ? -ch[i] : ch[i];
+        if (v > peak) peak = v;
+      }
+    }
+    if (peak === 0) return 0;
+
+    var TAPS = 32, PH = 4, PER = TAPS / PH;
+    var h = new Float32Array(TAPS), sum = 0;
+    for (i = 0; i < TAPS; i++) {
+      var t = i - (TAPS - 1) / 2;
+      var s = t === 0 ? 1 : Math.sin(Math.PI * 0.5 * t) / (Math.PI * 0.5 * t);
+      var w = 0.42 - 0.5 * Math.cos(2 * Math.PI * i / (TAPS - 1)) + 0.08 * Math.cos(4 * Math.PI * i / (TAPS - 1));
+      h[i] = s * w; sum += h[i];
+    }
+    for (i = 0; i < TAPS; i++) h[i] /= sum;
+
+    var thresh = peak * 0.5;
+    var best = peak;
+    for (c = 0; c < channels.length; c++) {
+      var ch2 = channels[c];
+      n = ch2.length;
+      for (i = 0; i < n; i++) {
+        var a = ch2[i] < 0 ? -ch2[i] : ch2[i];
+        if (a < thresh) continue;
+        var start = i - (TAPS >> 1);
+        for (var p = 0; p < PH; p++) {
+          var acc = 0;
+          for (var k = 0; k < PER; k++) {
+            var idx = start + p + k * PH;
+            if (idx >= 0 && idx < n) acc += ch2[idx] * h[p + k * PH];
+          }
+          var av = acc < 0 ? -acc : acc;
+          if (av > best) best = av;
+        }
+      }
+    }
+    return best;
+  }
+
+  function analyze(buf){
+    var fs = buf.sampleRate;
+    var nch = Math.min(buf.numberOfChannels, 2);
+    var chans = [];
+    for (var c = 0; c < nch; c++) chans.push(buf.getChannelData(c));
+
+    var weighted = chans.map(function(ch){ return kWeight(ch, fs); });
+
+    var hop = Math.round(fs * 0.1);
+    var win = Math.round(fs * 0.4);
+    var len = buf.length;
+    var nBlocks = Math.max(1, Math.floor((len - win) / hop) + 1);
+
+    var blockPow = new Float32Array(nBlocks);
+    for (var b = 0; b < nBlocks; b++) {
+      var s = b * hop, e = Math.min(s + win, len);
+      var acc = 0;
+      for (var c2 = 0; c2 < nch; c2++) {
+        var w = weighted[c2];
+        var sumSq = 0;
+        for (var i = s; i < e; i++) { var v = w[i]; sumSq += v * v; }
+        acc += sumSq / (e - s);
+      }
+      blockPow[b] = acc;
+    }
+
+    function toLufs(p){ return p > 0 ? -0.691 + 10 * Math.log10(p) : -Infinity; }
+
+    var absGated = [], sumAbs = 0;
+    for (var i2 = 0; i2 < nBlocks; i2++) {
+      var l = toLufs(blockPow[i2]);
+      if (l > -70) { absGated.push(blockPow[i2]); sumAbs += blockPow[i2]; }
+    }
+    var integrated = -Infinity;
+    if (absGated.length) {
+      var rel = toLufs(sumAbs / absGated.length) - 10;
+      var sumRel = 0, cnt = 0;
+      for (var i3 = 0; i3 < absGated.length; i3++) {
+        var lv = toLufs(absGated[i3]);
+        if (lv > rel) { sumRel += absGated[i3]; cnt++; }
+      }
+      if (cnt) integrated = toLufs(sumRel / cnt);
+    }
+
+    var ST = 30;
+    var st = new Float32Array(nBlocks);
+    var run = 0;
+    for (var i4 = 0; i4 < nBlocks; i4++) {
+      run += blockPow[i4];
+      if (i4 >= ST) run -= blockPow[i4 - ST];
+      var div = Math.min(i4 + 1, ST);
+      st[i4] = toLufs(run / div);
+    }
+
+    var vals = [];
+    for (var i5 = 0; i5 < nBlocks; i5++) if (st[i5] > -70) vals.push(st[i5]);
+    var lra = 0;
+    if (vals.length > 1) {
+      vals.sort(function(a, b){ return a - b; });
+      var lo = vals[Math.floor(vals.length * 0.10)];
+      var hi = vals[Math.floor(vals.length * 0.95)];
+      lra = Math.max(0, hi - lo);
+    }
+
+    var tp = truePeak(chans);
+
+    return {
+      integrated: integrated,
+      truePeakDb: tp > 0 ? 20 * Math.log10(tp) : -Infinity,
+      lra: lra,
+      shortTerm: st,
+      hopSec: hop / fs,
+      duration: buf.duration
+    };
+  }
+
+  function resize(){
+    var r = canvas.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function yFor(l){
+    var t = (l - Y_MIN) / (Y_MAX - Y_MIN);
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    var H = canvas.clientHeight, pad = 12;
+    return H - pad - t * (H - pad * 2);
+  }
+
+  function draw(){
+    var W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx2d.clearRect(0, 0, W, H);
+    if (!A) return;
+
+    var dur = A.duration || 1;
+    var xFor = function(t){ return (t / dur) * W; };
+
+    ctx2d.strokeStyle = "#2f2f2f";
+    ctx2d.lineWidth = 1;
+    ctx2d.setLineDash([3, 5]);
+    ctx2d.beginPath();
+    var ty = Math.round(yFor(TARGET)) + 0.5;
+    ctx2d.moveTo(0, ty); ctx2d.lineTo(W, ty);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+
+    var st = A.shortTerm, n = st.length;
+    ctx2d.strokeStyle = "#6e6e6e";
+    ctx2d.lineWidth = 1.25;
+    ctx2d.lineJoin = "round";
+    ctx2d.beginPath();
+    var started = false;
+    for (var i = 0; i < n; i++) {
+      var l = st[i];
+      if (!isFinite(l)) { started = false; continue; }
+      var x = xFor(i * A.hopSec);
+      var y = yFor(l);
+      if (!started) { ctx2d.moveTo(x, y); started = true; }
+      else ctx2d.lineTo(x, y);
+    }
+    ctx2d.stroke();
+
+    var pos = currentTime();
+    if (pos > 0) {
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.rect(0, 0, xFor(pos), H);
+      ctx2d.clip();
+      ctx2d.strokeStyle = "#ffffff";
+      ctx2d.lineWidth = 1.4;
+      ctx2d.beginPath();
+      started = false;
+      for (var j = 0; j < n; j++) {
+        var l2 = st[j];
+        if (!isFinite(l2)) { started = false; continue; }
+        var x2 = xFor(j * A.hopSec), y2 = yFor(l2);
+        if (!started) { ctx2d.moveTo(x2, y2); started = true; }
+        else ctx2d.lineTo(x2, y2);
+      }
+      ctx2d.stroke();
+      ctx2d.restore();
+    }
+
+    if (pos > 0 || playing) {
+      var px = Math.round(xFor(pos)) + 0.5;
+      ctx2d.strokeStyle = "#4d4d4d";
+      ctx2d.lineWidth = 1;
+      ctx2d.beginPath();
+      ctx2d.moveTo(px, 0); ctx2d.lineTo(px, H);
+      ctx2d.stroke();
+    }
+  }
+
+  function currentTime(){
+    if (!buffer) return 0;
+    if (!playing) return offset;
+    var t = offset + (ac.currentTime - startedAt);
+    return Math.min(t, buffer.duration);
+  }
+
+  function verdictFor(il){
+    if (!A || !isFinite(il)) return "\u2013";
+    if (il > TARGET + 1) return "too loud";
+    if (il < TARGET - 1) return "too quiet";
+    return "ok";
+  }
+
+  function updateStats(){
+    var il = A ? A.integrated : NaN;
+    var tp = A ? A.truePeakDb : NaN;
+    var lr = A ? A.lra : NaN;
+
+    vI.textContent = num(il);
+    vP.textContent = num(tp);
+    vL.textContent = num(lr);
+
+    vI.classList.toggle("warn", isFinite(il) && il > -8);
+    vP.classList.toggle("warn", isFinite(tp) && tp > -1);
+
+    targetVal.textContent = num(TARGET);
+    targetDiff.textContent = signed(il - TARGET);
+
+    if (A) {
+      var vd = verdictFor(il);
+      verdictEl.textContent = vd;
+      verdictEl.classList.remove("empty");
+      verdictEl.classList.toggle("warn", vd !== "ok");
+      basicSub.classList.add("hide");
+      basicPairs.classList.remove("hide");
+      bPeak.textContent = num(tp);
+      bLufs.textContent = num(il);
+    } else {
+      verdictEl.textContent = "drop a file";
+      verdictEl.classList.add("empty");
+      verdictEl.classList.remove("warn");
+      basicSub.classList.remove("hide");
+      basicPairs.classList.add("hide");
+    }
+
+    if (RA) {
+      rI.textContent = num(RA.integrated);
+      rP.textContent = num(RA.truePeakDb);
+      rL.textContent = num(RA.lra);
+      dI.textContent = signed(il - RA.integrated);
+      dP.textContent = signed(tp - RA.truePeakDb);
+      dL.textContent = signed(lr - RA.lra);
+    }
+
+    for (var i = 0; i < SERVICES.length; i++) {
+      var change = SERVICES[i][1] - il;
+      var el = svcVals[i];
+      el.textContent = isFinite(il) ? signed(change) : "\u2013";
+      var clip = isFinite(il) && isFinite(tp) && (tp + change > -1);
+      el.classList.toggle("warn", !!clip);
+      if (clip) el.title = "clip";
+      else el.removeAttribute("title");
+    }
+  }
+
+  function tick(){
+    if (!playing) return;
+    var t = currentTime();
+    timeEl.textContent = fmtTime(t) + " / " + fmtTime(buffer.duration);
+    draw();
+    if (t >= buffer.duration - 0.02) { stopPlayback(true); return; }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startPlayback(){
+    if (!buffer) return;
+    ensureCtx();
+    if (ac.state === "suspended") ac.resume();
+
+    srcNode = ac.createBufferSource();
+    srcNode.buffer = buffer;
+    gainNode = ac.createGain();
+    srcNode.connect(gainNode);
+    gainNode.connect(ac.destination);
+
+    srcNode.start(0, offset);
+    startedAt = ac.currentTime;
+    playing = true;
+    playBtn.innerHTML = "&#10073;&#10073;";
+    rafId = requestAnimationFrame(tick);
+
+    if (!hintShown && isIOS()) {
+      hintShown = true;
+      showHint();
+    }
+  }
+
+  function stopPlayback(ended){
+    if (srcNode) {
+      try { srcNode.stop(); } catch(e){}
+      srcNode.disconnect();
+      srcNode = null;
+    }
+    if (playing) offset = currentTime();
+    playing = false;
+    cancelAnimationFrame(rafId);
+    playBtn.innerHTML = "&#9654;";
+    if (ended) offset = 0;
+    timeEl.textContent = fmtTime(offset) + " / " + fmtTime(buffer ? buffer.duration : 0);
+    draw();
+  }
+
+  function setTab(name){
+    var basic = name === "basic";
+    tabBasic.classList.toggle("is-active", basic);
+    tabAdv.classList.toggle("is-active", !basic);
+    viewBasic.classList.toggle("hide", !basic);
+    viewAdv.classList.toggle("hide", basic);
+    appEl.classList.toggle("basic", basic);
+    if (!basic) resize();
+  }
+
+  tabBasic.addEventListener("click", function(){ setTab("basic"); });
+  tabAdv.addEventListener("click", function(){ setTab("advanced"); });
+
+  useOnlineBtn.addEventListener("click", function(){
+    landingEl.classList.add("hide");
+    appEl.classList.remove("hide");
+    setTab("basic");
+    resize();
+  });
+
+  dlBtn.addEventListener("click", function(){
+    var url = DOWNLOADS[chosenOS] || "";
+    if (!url) return;
+    window.location.href = url;
+  });
+
+  dlMore.addEventListener("click", function(e){
+    e.stopPropagation();
+    var open = dlMenu.classList.toggle("open");
+    dlMore.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  dlMenu.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("button[data-os]") : null;
+    if (!t) return;
+    chosenOS = t.getAttribute("data-os");
+    dlMenu.classList.remove("open");
+    dlMore.setAttribute("aria-expanded", "false");
+    applyOS();
+  });
+
+  document.addEventListener("click", function(e){
+    if (!dlMenu.classList.contains("open")) return;
+    if (dlMenu.contains(e.target) || dlMore.contains(e.target)) return;
+    dlMenu.classList.remove("open");
+    dlMore.setAttribute("aria-expanded", "false");
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && dlMenu.classList.contains("open")) {
+      dlMenu.classList.remove("open");
+      dlMore.setAttribute("aria-expanded", "false");
+      dlMore.focus();
+    }
+  });
+
+  playBtn.addEventListener("click", function(){
+    if (!buffer) return;
+    if (playing) stopPlayback(false);
+    else startPlayback();
+  });
+
+  canvas.addEventListener("click", function(e){
+    if (!buffer) return;
+    var r = canvas.getBoundingClientRect();
+    var p = (e.clientX - r.left) / r.width;
+    p = Math.max(0, Math.min(1, p));
+    var wasPlaying = playing;
+    if (playing) stopPlayback(false);
+    offset = p * buffer.duration;
+    timeEl.textContent = fmtTime(offset) + " / " + fmtTime(buffer.duration);
+    draw();
+    if (wasPlaying) startPlayback();
+  });
+
+  verdictEl.addEventListener("click", function(){
+    if (!A) fileEl.click();
+  });
+
+  function readAudio(file, ok, fail){
+    var reader = new FileReader();
+    reader.onload = function(){
+      ac.decodeAudioData(reader.result).then(ok).catch(fail);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function loadFile(file){
+    if (!file) return;
+    ensureCtx();
+    nameEl.textContent = "loading";
+    readAudio(file, function(buf){
+      buffer = buf;
+      if (playing) stopPlayback(false);
+      offset = 0;
+      A = analyze(buf);
+      nameEl.textContent = file.name;
+      emptyEl.classList.add("hide");
+      playBtn.disabled = false;
+      updateStats();
+      timeEl.textContent = "0:00 / " + fmtTime(buf.duration);
+      draw();
+    }, function(){
+      nameEl.textContent = "file not readable";
+    });
+  }
+
+  function loadRef(file){
+    if (!file) return;
+    ensureCtx();
+    refNameEl.textContent = "loading";
+    readAudio(file, function(buf){
+      refBuffer = buf;
+      RA = analyze(buf);
+      refNameEl.textContent = file.name;
+      addRefBtn.classList.add("hide");
+      delRefBtn.classList.remove("hide");
+      refStatsEl.classList.remove("hide");
+      updateStats();
+      draw();
+    }, function(){
+      refNameEl.textContent = "file not readable";
+    });
+  }
+
+  emptyEl.addEventListener("click", function(){ fileEl.click(); });
+  fileEl.addEventListener("change", function(e){ loadFile(e.target.files[0]); });
+
+  addRefBtn.addEventListener("click", function(){ refEl.click(); });
+  refEl.addEventListener("change", function(e){ loadRef(e.target.files[0]); });
+
+  delRefBtn.addEventListener("click", function(){
+    refBuffer = null;
+    RA = null;
+    refEl.value = "";
+    refNameEl.textContent = "none";
+    delRefBtn.classList.add("hide");
+    addRefBtn.classList.remove("hide");
+    refStatsEl.classList.add("hide");
+    rI.textContent = "\u2013"; rP.textContent = "\u2013"; rL.textContent = "\u2013";
+    dI.textContent = "\u2013"; dP.textContent = "\u2013"; dL.textContent = "\u2013";
+    updateStats();
+  });
+
+  genreEl.addEventListener("change", function(){
+    TARGET = parseFloat(genreEl.value);
+    updateStats();
+    draw();
+  });
+
+  hintEl.addEventListener("click", function(){
+    clearTimeout(hintTimer);
+    hintEl.classList.add("hide");
+  });
+
+  (function buildServices(){
+    for (var i = 0; i < SERVICES.length; i++) {
+      var item = document.createElement("div");
+      item.className = "svc";
+      var v = document.createElement("span");
+      v.className = "v";
+      v.textContent = "\u2013";
+      var n = document.createElement("span");
+      n.className = "n";
+      n.textContent = SERVICES[i][0];
+      item.appendChild(v);
+      item.appendChild(n);
+      svcBox.appendChild(item);
+      svcVals.push(v);
+    }
+  })();
+
+  ["dragenter", "dragover"].forEach(function(ev){
+    window.addEventListener(ev, function(e){
+      e.preventDefault();
+      emptyEl.classList.add("over");
+    });
+  });
+  ["dragleave", "drop"].forEach(function(ev){
+    window.addEventListener(ev, function(e){
+      e.preventDefault();
+      emptyEl.classList.remove("over");
+    });
+  });
+  window.addEventListener("drop", function(e){
+    if (e.dataTransfer && e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+  });
+
+  window.addEventListener("resize", resize);
+
+  TARGET = parseFloat(genreEl.value);
+  chosenOS = detectOS();
+  applyOS();
+  updateStats();
+  setTab("basic");
+})();
+</script>
+</body>
+</html>
