@@ -88,6 +88,8 @@ a small gear sits in the top right corner of the app window. it opens:
 - stay in dock (mac only): on by default. when on, the close button hides the window
   and the app keeps running; click the dock icon to open it again. turn it off to quit
   on close.
+- tooltips: off by default. when on, a label or a button explains itself on hover.
+- feedback and report: open your mail app. feedback goes by email to renderdrx@gmail.com.
 - uninstall saintmeter: asks first, then removes the app, its settings, its cache and its data.
 
 the version is a small gray number at the top left of the window.
@@ -159,10 +161,11 @@ mac gives a `.dmg` and a `.app`, windows gives a `.msi` and a `.exe`.
 ## release
 
 push a tag, or start the `release` workflow by hand with a tag as input.
+the version comes from `src-tauri/tauri.conf.json`.
 
 ```sh
-git tag v1.0.1
-git push origin v1.0.1
+git tag v<version>
+git push origin v<version>
 ```
 
 the workflow builds three jobs:
