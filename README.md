@@ -1,13 +1,21 @@
 # saintmeter desktop
 
 the saintmeter app as a native window for mac and windows. it runs the same single
-html file as the website, fully offline. no network, no accounts, no telemetry.
-your audio files never leave the device.
+html file as the website. the meter works fully offline, and your audio files never
+leave the device. the only network call is the update check.
 
 - one static file: `dist/index.html`
 - tauri v2 shell, no npm, no bundler, no framework
 - dark window (#191919), resizable, 1080 x 720 by default, 720 x 520 minimum
 - the app opens straight in the meter, not in the website landing view
+
+## what it is
+
+- free and fully open source: [github.com/renderdrx-cmd/saintmeter-desktop](https://github.com/renderdrx-cmd/saintmeter-desktop)
+- nothing is uploaded: the audio file stays on your device and is never sent anywhere
+- no account, no sign-up, no tracking
+- install and use it right away
+- feedback goes straight to the maker by email: renderdrx@gmail.com
 
 ## coming next
 
@@ -21,8 +29,26 @@ this is a plan and can change. the native app is being built at
 
 ## download
 
+there are two builds. only the webview build is ready to download today.
+
+### webview build
+
+this repo, tauri. small download, it uses the system webview. this is the older way
+of shipping the app.
+
+- mac: `.dmg` and `.zip`, apple silicon and intel. the zip holds the same app.
+- windows: `.exe` and `.msi` installers, plus a portable `.zip`.
+
 installers are in the [releases](https://github.com/renderdrx-cmd/saintmeter-desktop/releases).
-for mac there is a `.dmg` and a `.zip`. the zip holds the same app.
+
+### native build
+
+rust, no webview. the real app: same meter, smaller and faster, no browser engine
+inside. it is not released yet, it is only in development at
+[github.com/renderdrx-cmd/saintmeter-native](https://github.com/renderdrx-cmd/saintmeter-native).
+
+the webview downloads in this repo will be removed once the native build is released,
+so there is only one app to download.
 
 ## mac install
 
@@ -64,7 +90,7 @@ a small gear sits in the top right corner of the app window. it opens:
   on close.
 - uninstall saintmeter: asks first, then removes the app, its settings, its cache and its data.
 
-the version is a small gray number in the bottom left corner of the window.
+the version is a small gray number at the top left of the window.
 
 the gear is not in the web app. the code that adds it lives in `src-tauri/src/settings.js`,
 and tauri runs that file before the page loads.
