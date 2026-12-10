@@ -9,6 +9,16 @@ your audio files never leave the device.
 - dark window (#191919), resizable, 1080 x 720 by default, 720 x 520 minimum
 - the app opens straight in the meter, not in the website landing view
 
+## coming next
+
+- `1.5.0` - configurable shortcuts: every shortcut except play can be set in settings
+- `1.6.0` - history: the last readings stay in the app after a restart, and are removed on uninstall
+- `1.7.0` - uninstall details: show exactly what the uninstall button removes
+- `2.0.0` - the fully native rust app: same meter, no webview, much smaller download
+
+this is a plan and can change. the native app is being built at
+[github.com/renderdrx-cmd/saintmeter-native](https://github.com/renderdrx-cmd/saintmeter-native).
+
 ## download
 
 installers are in the [releases](https://github.com/renderdrx-cmd/saintmeter-desktop/releases).
