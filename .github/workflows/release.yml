@@ -57,6 +57,12 @@ jobs:
           sed -i.bak 's/<body>/<body data-desktop="1">/' dist/index.html
           rm -f dist/index.html.bak
           grep -q '<body data-desktop="1">' dist/index.html
+          # the report mail shows the commit this build came from
+          SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          sed -i.bak "s/__BUILD_SHA__/${SHA}/g" dist/index.html
+          rm -f dist/index.html.bak
+          ! grep -q '__BUILD_SHA__' dist/index.html
+          grep -q "var BUILD = \"${SHA}\";" dist/index.html
           wc -c dist/index.html
 
       - name: install rust
@@ -89,7 +95,7 @@ jobs:
           args: ${{ matrix.buildargs }}
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
           releaseName: saintmeter ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
-          releaseBody: "unsigned builds of saintmeter for mac and windows.\n\nmac install:\n- open the dmg, then drag saintmeter to applications.\n- first start: right click the app, then choose open.\n- if mac says the app is damaged or cannot be verified, open the terminal and run:\n  xattr -dr com.apple.quarantine /Applications/saintmeter.app\n  then start it again.\n- the build is not paid-signed. that command only removes the download flag for this one app.\n\nthe zip file holds the same app, if the dmg gives trouble.\n\nwindows install:\n- run the installer. if smart screen warns, choose more info, then run anyway.\n- the zip is portable, unzip it and run the exe.\n- only allow these files.\n\nupdates:\n- install this build once by hand. after that saintmeter updates itself.\n"
+          releaseBody: "unsigned builds of saintmeter for mac and windows.\n\nchanges:\n- feedback and report sit in settings, not on the meter.\n- the report mail starts with a blank block for your text.\n- the report mail holds only the app version, build, os, arch, theme, language, time and the track format.\n\nmac install:\n- open the dmg, then drag saintmeter to applications.\n- first start: right click the app, then choose open.\n- if mac says the app is damaged or cannot be verified, open the terminal and run:\n  xattr -dr com.apple.quarantine /Applications/saintmeter.app\n  then start it again.\n- the build is not paid-signed. that command only removes the download flag for this one app.\n\nthe zip file holds the same app, if the dmg gives trouble.\n\nwindows install:\n- run the installer. if smart screen warns, choose more info, then run anyway.\n- the zip is portable, unzip it and run the exe.\n- only allow these files.\n\nupdates:\n- install this build once by hand. after that saintmeter updates itself.\n"
           releaseDraft: false
           prerelease: false
 
