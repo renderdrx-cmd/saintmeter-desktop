@@ -48,6 +48,54 @@ fn platform() -> String {
     std::env::consts::OS.to_string()
 }
 
+// for the report mail: only what a bugfix needs
+fn os_version() -> String {
+    #[cfg(target_os = "macos")]
+    {
+        let out = Command::new("sw_vers").arg("-productVersion").output();
+        return out
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        let out = Command::new("cmd")
+            .args(["/c", "ver"])
+            .creation_flags(0x08000000)
+            .output();
+        let text = out
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .unwrap_or_default();
+        let text = text.trim();
+        if let Some(i) = text.find("[Version ") {
+            return text[i + 9..].trim_end_matches(']').trim().to_string();
+        }
+        return String::new();
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        String::new()
+    }
+}
+
+#[tauri::command]
+fn app_env() -> serde_json::Value {
+    let arch = match std::env::consts::ARCH {
+        "x86_64" => "x64",
+        "aarch64" => "arm64",
+        other => other,
+    };
+    serde_json::json!({
+        "os": std::env::consts::OS,
+        "version": os_version(),
+        "arch": arch,
+    })
+}
+
 #[tauri::command]
 fn quit(app: tauri::AppHandle) {
     app.exit(0);
@@ -263,6 +311,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_version,
             platform,
+            app_env,
             quit,
             get_prefs,
             set_pref,
