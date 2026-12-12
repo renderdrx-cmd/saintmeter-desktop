@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>saintmeter — lufs, true peak and loudness</title>
 <meta name="description" content="measure lufs, true peak and loudness range of a wav or mp3 in the browser. compare a reference track, see genre targets and streaming changes. files stay on your device.">
-<link rel="canonical" href="https://saintmeter-v8gxod.freebuff.site/">
+<link rel="canonical" href="https://saintmarzi-repos.freebuff.site/saintmeter">
 <link rel="icon" href="data:,">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="saintmeter">
 <meta property="og:title" content="saintmeter — lufs, true peak and loudness">
 <meta property="og:description" content="measure lufs, true peak and loudness range of a wav or mp3 in the browser. compare a reference track, see genre targets and streaming changes. files stay on your device.">
-<meta property="og:url" content="https://saintmeter-v8gxod.freebuff.site/">
+<meta property="og:url" content="https://saintmarzi-repos.freebuff.site/saintmeter">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="saintmeter — lufs, true peak and loudness">
 <meta name="twitter:description" content="measure lufs, true peak and loudness range of a wav or mp3 in the browser. compare a reference track, see genre targets and streaming changes. files stay on your device.">
@@ -33,6 +33,7 @@
 
   /* landing */
   #landing{
+    position:relative;
     height:100%;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:20px;padding:26px 30px;text-align:center;
@@ -81,6 +82,49 @@
   }
   .dlmenu button:hover{color:#e9e9e9}
 
+  .zipbtn{
+    background:transparent;border:0;padding:0 0 2px;
+    font-family:inherit;font-size:9px;letter-spacing:.06em;
+    color:#6f6f6f;text-decoration:underline;cursor:pointer;
+  }
+  .zipbtn:hover{color:#c4c4c4}
+
+  .iglink{
+    position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.06em;color:#5f5f5f;
+    text-decoration:none;border-bottom:1px solid #2c2c2c;padding-bottom:2px;
+  }
+  .iglink:hover{color:#bdbdbd;border-color:#5c5c5c}
+
+  /* windows download panel */
+  #dlPanel{
+    position:fixed;inset:0;z-index:40;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;background:rgba(10,10,10,.84);
+  }
+  #dlPanel.hide{display:none}
+  .dlcard{
+    width:100%;max-width:400px;
+    background:#191919;border:1px solid #2c2c2c;border-radius:2px;
+    padding:22px 22px 18px;
+    display:flex;flex-direction:column;gap:10px;text-align:left;
+  }
+  .dlhead{font-size:12px;letter-spacing:.04em;color:#e9e9e9;line-height:1.5}
+  .dlcard p{font-size:11px;letter-spacing:.02em;line-height:1.6;color:#7a7a7a}
+  .dlacts{display:flex;align-items:center;gap:20px;margin-top:8px}
+  .dlgo{
+    background:transparent;border:1px solid #3a3a3a;border-radius:2px;
+    padding:7px 12px;font-family:inherit;font-size:11px;letter-spacing:.06em;
+    color:#c4c4c4;cursor:pointer;
+  }
+  .dlgo:hover{color:#fff;border-color:#5c5c5c}
+  .dlback{
+    background:transparent;border:0;padding:0 0 3px;
+    font-family:inherit;font-size:11px;letter-spacing:.06em;
+    color:#8d8d8d;border-bottom:1px solid #333;cursor:pointer;
+  }
+  .dlback:hover{color:#e9e9e9;border-color:#5c5c5c}
+
   /* meter */
   #app{
     height:100%;
@@ -92,9 +136,12 @@
 
   header{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:14px}
   .brand{
+    font-family:inherit;
+    background:transparent;border:0;padding:0;
     font-size:11px;letter-spacing:.22em;
-    color:#7d7d7d;font-weight:600;
+    color:#7d7d7d;font-weight:600;cursor:pointer;
   }
+  .brand:hover{color:#c4c4c4}
   .hgroup{display:flex;align-items:baseline;gap:12px;max-width:60%}
   .file{
     font-size:12px;color:#6f6f6f;max-width:60%;
@@ -113,15 +160,19 @@
   .tab:hover{color:#c4c4c4}
   .tab.is-active{color:#e9e9e9;border-color:#6e6e6e}
 
-  #viewBasic{display:flex;align-items:center;justify-content:center;min-height:0}
+  #viewBasic{display:grid;grid-template-rows:1fr auto;min-height:0}
   #viewBasic.hide{display:none}
-  .bwrap{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .bwrap{
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    text-align:center;padding:32px 0 6px;
+  }
+  #viewBasic.nofile .bwrap{display:none}
   .verdict{font-size:26px;font-weight:400;letter-spacing:.01em;color:#e9e9e9}
   .verdict.warn{color:#c9a227}
   .verdict.empty{color:#8d8d8d;cursor:pointer}
   .verdict.empty:hover{color:#bdbdbd}
   #basicSub{font-size:9px;letter-spacing:.06em;color:#4f4f4f}
-  .bpairs{display:flex;gap:56px;margin-top:26px}
+  .bpairs{display:flex;gap:56px;margin-top:24px}
   .bpairs.hide{display:none}
   .bpairs .v{font-size:19px}
 
@@ -253,6 +304,12 @@
   #hint.hide{display:none}
   .hide{display:none}
 
+  #verTag{
+    position:fixed;left:10px;bottom:4px;
+    font-size:9px;line-height:1;letter-spacing:.14em;color:#4f4f4f;
+    pointer-events:none;user-select:none;
+  }
+
   @media (max-width:560px){
     #app{padding:20px 18px 18px}
     #landing{padding:20px 18px}
@@ -268,8 +325,11 @@
     .svcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;flex-basis:100%}
     #hint{left:18px;right:18px;bottom:84px}
     .verdict{font-size:22px}
-    .bpairs{gap:44px;margin-top:22px}
+    .bpairs{gap:44px;margin-top:20px}
     .bpairs .v{font-size:17px}
+    .bwrap{padding:26px 0 4px}
+    .dlcard{padding:20px 18px 16px}
+    .iglink{bottom:18px}
   }
   @media (max-height:680px){
     #app{padding-top:18px;padding-bottom:16px}
@@ -281,7 +341,7 @@
   }
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"saintmeter","url":"https://saintmeter-v8gxod.freebuff.site/","description":"loudness meter for lufs, true peak and loudness range. compare a reference track, check genre targets and streaming changes. runs in the browser, files stay on your device.","applicationCategory":"MultimediaApplication","operatingSystem":"any","browserRequirements":"requires javascript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en"}
+{"@context":"https://schema.org","@type":"WebApplication","name":"saintmeter","url":"https://saintmarzi-repos.freebuff.site/saintmeter","description":"loudness meter for lufs, true peak and loudness range. compare a reference track, check genre targets and streaming changes. runs in the browser, files stay on your device.","applicationCategory":"MultimediaApplication","operatingSystem":"any","browserRequirements":"requires javascript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en"}
 </script>
 </head>
 <body>
@@ -303,12 +363,28 @@
         <button type="button" data-os="windows">windows</button>
       </div>
     </div>
+    <button class="zipbtn hide" id="zipBtn" type="button">zip</button>
+  </div>
+  <a class="iglink" id="igLink" href="https://www.instagram.com/saint.marzi/" target="_blank" rel="noopener noreferrer">instagram</a>
+</div>
+
+<div id="dlPanel" class="hide" role="dialog" aria-modal="true" aria-labelledby="dlpHead">
+  <div class="dlcard">
+    <div class="dlhead" id="dlpHead">this build is not code signed</div>
+    <p>a code signing certificate costs money every year.</p>
+    <p>saintmeter is a small free project, so the build is not signed.</p>
+    <p>windows may warn you. choose "more info", then "run anyway".</p>
+    <p>only allow this one file. do not turn off your protection.</p>
+    <div class="dlacts">
+      <button class="dlgo" id="dlGo" type="button">download anyway</button>
+      <button class="dlback" id="dlBack" type="button">back</button>
+    </div>
   </div>
 </div>
 
 <div id="app" class="hide">
   <header>
-    <div class="brand">saintmeter</div>
+    <button class="brand" id="brandBtn" type="button">saintmeter</button>
     <div class="hgroup">
       <span class="tag">main</span>
       <span class="file" id="fileName">no track</span>
@@ -396,6 +472,8 @@
   <span>no sound? check the silent switch</span>
 </div>
 
+<div id="verTag">1.1.0</div>
+
 <input type="file" id="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden>
 <input type="file" id="fileRef" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden>
 
@@ -403,7 +481,12 @@
 (function(){
   "use strict";
 
-  var DOWNLOADS = { mac: "", windows: "" };
+  var DOWNLOADS = {
+    mac: "https://github.com/renderdrx-cmd/saintmeter-desktop/releases/download/v1.1.0/saintmeter_1.1.0_aarch64.dmg",
+    windows: "https://github.com/renderdrx-cmd/saintmeter-desktop/releases/download/v1.1.0/saintmeter_1.1.0_x64-setup.exe",
+    desktop: "https://github.com/renderdrx-cmd/saintmeter-desktop/releases/latest"
+  };
+  var ZIP = "https://github.com/renderdrx-cmd/saintmeter-desktop/releases/download/v1.1.0/saintmeter_1.1.0_aarch64.zip";
 
   var $ = function(s){ return document.querySelector(s); };
   var canvas = $("#chart"), ctx2d = canvas.getContext("2d");
@@ -414,6 +497,9 @@
   var landingEl = $("#landing"), appEl = $("#app");
   var useOnlineBtn = $("#useOnline");
   var dlBtn = $("#dlBtn"), dlMore = $("#dlMore"), dlMenu = $("#dlMenu");
+  var zipBtn = $("#zipBtn");
+  var brandBtn = $("#brandBtn"), chartWrap = $(".chartwrap");
+  var dlPanel = $("#dlPanel"), dlGo = $("#dlGo"), dlBack = $("#dlBack");
   var tabBasic = $("#tabBasic"), tabAdv = $("#tabAdv");
   var viewBasic = $("#viewBasic"), viewAdv = $("#viewAdv");
   var verdictEl = $("#verdict"), basicSub = $("#basicSub"), basicPairs = $("#basicPairs");
@@ -431,7 +517,7 @@
   var ac = null, buffer = null, srcNode = null, gainNode = null;
   var playing = false, startedAt = 0, offset = 0, rafId = 0;
   var A = null;
-  var refBuffer = null, RA = null;
+  var RA = null;
 
   var SERVICES = [
     ["spotify", -14], ["apple music", -16], ["youtube", -14],
@@ -479,6 +565,18 @@
     var off = url === "";
     dlBtn.classList.toggle("off", off);
     dlBtn.setAttribute("aria-disabled", off ? "true" : "false");
+    zipBtn.classList.toggle("hide", chosenOS !== "mac");
+  }
+
+  function openDlPanel(){
+    dlPanel.classList.remove("hide");
+    dlGo.focus();
+  }
+
+  function closeDlPanel(){
+    if (dlPanel.classList.contains("hide")) return;
+    dlPanel.classList.add("hide");
+    dlBtn.focus();
   }
 
   function showHint(){
@@ -764,6 +862,8 @@
     targetVal.textContent = num(TARGET);
     targetDiff.textContent = signed(il - TARGET);
 
+    viewBasic.classList.toggle("nofile", !A);
+
     if (A) {
       var vd = verdictFor(il);
       verdictEl.textContent = vd;
@@ -855,7 +955,35 @@
     viewBasic.classList.toggle("hide", !basic);
     viewAdv.classList.toggle("hide", basic);
     appEl.classList.toggle("basic", basic);
-    if (!basic) resize();
+    if (basic) viewBasic.insertBefore(chartWrap, viewBasic.firstChild);
+    else viewAdv.insertBefore(chartWrap, viewAdv.firstChild);
+    resize();
+  }
+
+  function resetTrack(){
+    if (playing) stopPlayback(false);
+    buffer = null;
+    A = null;
+    offset = 0;
+    fileEl.value = "";
+    nameEl.textContent = "no track";
+    emptyEl.classList.remove("hide");
+    emptyEl.classList.remove("over");
+    playBtn.disabled = true;
+    timeEl.textContent = "0:00 / 0:00";
+    updateStats();
+    draw();
+  }
+
+  function goHome(){
+    resetTrack();
+    dlMenu.classList.remove("open");
+    dlMore.setAttribute("aria-expanded", "false");
+    closeDlPanel();
+    setTab("basic");
+    if (document.documentElement.hasAttribute("data-desktop")) return;
+    appEl.classList.add("hide");
+    landingEl.classList.remove("hide");
   }
 
   tabBasic.addEventListener("click", function(){ setTab("basic"); });
@@ -868,10 +996,28 @@
     resize();
   });
 
+  brandBtn.addEventListener("click", goHome);
+
   dlBtn.addEventListener("click", function(){
     var url = DOWNLOADS[chosenOS] || "";
     if (!url) return;
+    if (chosenOS === "windows") { openDlPanel(); return; }
     window.location.href = url;
+  });
+
+  dlGo.addEventListener("click", function(){
+    var url = DOWNLOADS.windows || "";
+    closeDlPanel();
+    if (url) window.location.href = url;
+  });
+
+  dlBack.addEventListener("click", closeDlPanel);
+  dlPanel.addEventListener("click", function(e){
+    if (e.target === dlPanel) closeDlPanel();
+  });
+
+  zipBtn.addEventListener("click", function(){
+    if (chosenOS === "mac") window.location.href = ZIP;
   });
 
   dlMore.addEventListener("click", function(e){
@@ -897,6 +1043,10 @@
   });
 
   document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !dlPanel.classList.contains("hide")) {
+      closeDlPanel();
+      return;
+    }
     if (e.key === "Escape" && dlMenu.classList.contains("open")) {
       dlMenu.classList.remove("open");
       dlMore.setAttribute("aria-expanded", "false");
@@ -960,7 +1110,6 @@
     ensureCtx();
     refNameEl.textContent = "loading";
     readAudio(file, function(buf){
-      refBuffer = buf;
       RA = analyze(buf);
       refNameEl.textContent = file.name;
       addRefBtn.classList.add("hide");
@@ -980,7 +1129,6 @@
   refEl.addEventListener("change", function(e){ loadRef(e.target.files[0]); });
 
   delRefBtn.addEventListener("click", function(){
-    refBuffer = null;
     RA = null;
     refEl.value = "";
     refNameEl.textContent = "none";

@@ -19,7 +19,7 @@ from the site, and only the native app is offered from now on.
 
 there are two ways in: online, or the native app. there is no other desktop build.
 
-- online: [saintmeter.freebuff.site](https://saintmeter.freebuff.site/), the meter in the browser, no install
+- online: [saintmarzi-repos.freebuff.site/saintmeter](https://saintmarzi-repos.freebuff.site/saintmeter), the meter in the browser, no install
 - windows: `saintmeter-<version>-windows-x64-setup.exe`
 - mac: `saintmeter-<version>-macos-arm64.zip` for apple silicon, `saintmeter-<version>-macos-x64.zip` for intel
 
