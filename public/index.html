@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>saint marzi — programs &amp; plugins</title>
+<meta name="description" content="programs and plugins by saint marzi: saintmeter, a loudness meter.">
+<link rel="canonical" href="https://saintmarzi-repos.freebuff.site/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%232c2c2c'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23fff'%3Es%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="saint marzi">
+<meta property="og:title" content="saint marzi — programs &amp; plugins">
+<meta property="og:description" content="programs and plugins by saint marzi: saintmeter, a loudness meter.">
+<meta property="og:url" content="https://saintmarzi-repos.freebuff.site/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="saint marzi — programs &amp; plugins">
+<meta name="twitter:description" content="programs and plugins by saint marzi: saintmeter, a loudness meter.">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+<style>
+  :root{
+    --bg:#0e0e0e;
+    --fg:#e9e9e9;
+    --muted:#8a8a8a;
+    --faint:#6f6f6f;
+    --line:#2c2c2c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:13px;line-height:1.75;letter-spacing:.01em;
+    min-height:100vh;min-height:100svh;
+    display:flex;flex-direction:column;
+  }
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
+  .wrap{
+    width:84%;max-width:1560px;margin:0 auto;
+    padding:40px 0 56px;
+    display:flex;flex-direction:column;flex:1 0 auto;
+  }
+
+  /* the top of every page: the name, small and grey, and one quiet line */
+  .top{margin:0 0 26px}
+  .brand{
+    display:inline-block;
+    font-size:11px;font-weight:600;letter-spacing:.22em;
+    color:var(--muted);text-decoration:none;
+    border-bottom:1px solid transparent;padding-bottom:2px;
+  }
+  .brand:hover{color:var(--fg);border-bottom-color:var(--line)}
+  .tagline{margin-top:7px;font-size:12px;letter-spacing:.04em;color:var(--muted)}
+
+  /* the hub: one row per tool, a hairline between them */
+  .sortbar{
+    display:flex;align-items:center;justify-content:flex-end;gap:10px;
+    padding-bottom:12px;border-bottom:1px solid var(--line);
+  }
+  .sortlab{font-size:9px;letter-spacing:.16em;color:var(--muted)}
+  .sel{position:relative;display:inline-flex}
+  select{
+    -webkit-appearance:none;appearance:none;
+    background:var(--bg);border:1px solid var(--line);border-radius:2px;
+    color:var(--fg);font-family:inherit;font-size:11px;
+    padding:4px 24px 4px 8px;cursor:pointer;
+  }
+  select:hover{border-color:var(--muted);color:var(--fg)}
+  .chev{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    font-size:8px;color:var(--muted);pointer-events:none;
+  }
+  .sortbar .caret{
+    position:absolute;right:9px;top:50%;margin-top:-2px;
+    width:0;height:0;pointer-events:none;
+    border-left:3px solid transparent;border-right:3px solid transparent;
+    border-top:4px solid var(--muted);
+  }
+
+  .row{
+    display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;
+    padding:22px 0;
+  }
+  .row + .row{border-top:1px solid var(--line)}
+  .thumb{display:block;color:inherit;border:0}
+  .thumb img{
+    display:block;width:120px;height:75px;object-fit:cover;
+    border:1px solid var(--line);border-radius:2px;background:var(--bg);
+  }
+  .rname{font-size:15px;font-weight:500;letter-spacing:.01em;color:var(--fg)}
+  .rname a{color:inherit;text-decoration:none}
+  .rname a:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+  .rline{margin-top:3px;font-size:12.5px;letter-spacing:.01em;color:var(--muted)}
+  .rdates{margin-top:8px;font-size:10px;letter-spacing:.04em;color:var(--muted)}
+  .rlinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+  .rlinks a{
+    font-size:11px;letter-spacing:.06em;color:var(--muted);
+    text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px;
+  }
+  .rlinks a:hover{color:var(--fg);border-color:var(--muted)}
+
+  /* a tool page: the way back, then one wide panel and the readme */
+  .toprow{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  }
+  .alltools{
+    font-size:12px;line-height:19.25px;letter-spacing:.02em;
+    color:var(--muted);text-decoration:none;
+    border-bottom:1px solid transparent;padding-bottom:2px;
+    transition:color .15s,border-color .15s;
+  }
+  .alltools:hover{color:var(--fg);border-bottom-color:var(--fg)}
+
+  .back{
+    font-size:11px;font-weight:600;letter-spacing:.22em;
+    color:var(--muted);text-decoration:none;
+    display:inline-block;border-bottom:1px solid transparent;padding-bottom:2px;
+  }
+  .back:hover{color:var(--fg);border-bottom-color:var(--line)}
+  .wide{
+    width:84%;max-width:1560px;margin:0 auto;
+    padding:38px 0 56px;
+    display:flex;flex-direction:column;flex:1 0 auto;
+  }
+  #post{display:flex;flex-direction:column;flex:1 0 auto;min-width:0}
+
+  .apphead{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;
+    align-items:start;margin-top:24px;
+  }
+  .ident{display:flex;align-items:flex-start;gap:16px;min-width:0}
+  .appicon{
+    display:block;width:64px;height:64px;flex:0 0 auto;
+    border:1px solid var(--line);border-radius:7px;
+  }
+  .idtext{min-width:0}
+  .idtext h1{
+    font-size:30px;font-weight:500;line-height:1.15;
+    letter-spacing:.01em;color:var(--fg);margin-top:1px;
+  }
+  .idtext .pline{margin-top:6px;font-size:13px;letter-spacing:.01em;color:var(--muted)}
+  .idtext .meta{margin-top:7px;font-size:11px;letter-spacing:.02em;color:var(--muted)}
+
+  .act{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+  .act .actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+  .act .rdates{margin-top:0;text-align:right}
+  .smallrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .sbtn{
+    border:1px solid var(--line);border-radius:2px;
+    padding:4px 10px;line-height:1.4;
+    font-size:12px;letter-spacing:.02em;
+    color:var(--muted);text-decoration:none;
+    transition:color .15s,border-color .15s;
+  }
+  .sbtn:hover{color:var(--fg);border-color:var(--muted)}
+
+  /* the gallery on the left, the features on the right */
+  .detail{
+    display:grid;grid-template-columns:minmax(0,1fr) 270px;
+    gap:40px;align-items:start;margin-top:26px;
+  }
+  .detail.plain{grid-template-columns:minmax(0,1fr)}
+  .gallery{margin:0}
+  .gallery .bigwrap{display:block;line-height:0}
+  .gallery .big{
+    display:block;width:100%;height:auto;
+    aspect-ratio:8/5;object-fit:cover;
+    border:1px solid var(--line);border-radius:2px;background:var(--bg);
+  }
+  .thumbs{display:grid;grid-template-columns:repeat(4,120px);gap:8px;margin-top:10px}
+  .thumbs .thumb{
+    padding:0;border:1px solid var(--line);border-radius:2px;background:var(--bg);
+    line-height:0;overflow:hidden;cursor:pointer;color:inherit;
+    transition:border-color .15s;
+  }
+  .thumbs .thumb picture{display:block;line-height:0}
+  .thumbs .thumb img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+  .thumbs .thumb:hover{border-color:var(--muted)}
+  .thumbs .thumb.is-on{border-color:var(--muted)}
+  .gallery figcaption{margin-top:12px;font-size:11px;letter-spacing:.02em;color:var(--muted)}
+
+  .features{list-style:none;display:flex;flex-direction:column;gap:18px}
+  .features li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+  .fnum{font-size:10px;letter-spacing:.1em;line-height:1.9;color:var(--faint)}
+  .features h3{font-size:12.5px;font-weight:500;letter-spacing:.01em;color:var(--fg)}
+  .features p{margin-top:3px;font-size:11.5px;line-height:1.65;color:var(--muted)}
+
+  section.sect{margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}
+  .label{
+    font-size:9px;font-weight:400;letter-spacing:.16em;
+    color:var(--muted);margin:0 0 14px;
+  }
+
+  /* the readme, rendered from the markdown file at build time */
+  .readme{font-size:13px;line-height:1.75;letter-spacing:.01em;color:var(--fg)}
+  .wide .readme{max-width:660px}
+  .readme h2{
+    font-size:13px;font-weight:600;letter-spacing:.04em;
+    color:var(--fg);margin:26px 0 10px;
+  }
+  .readme h3,.readme h4{
+    font-size:12px;font-weight:500;letter-spacing:.04em;
+    color:var(--fg);margin:22px 0 8px;
+  }
+  .readme h2:first-child,.readme h3:first-child{margin-top:0}
+  .readme p{margin:0 0 12px}
+  .readme ul,.readme ol{margin:0 0 12px;padding-left:18px}
+  .readme li{margin:0 0 5px}
+  .readme a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+  .readme a:hover{color:var(--fg);border-color:var(--muted)}
+  .readme code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;color:var(--fg);
+    background:var(--line);border-radius:2px;padding:1px 4px;
+  }
+  .readme pre{
+    margin:0 0 14px;padding:12px 13px;
+    background:var(--bg);border:1px solid var(--line);border-radius:2px;
+    overflow-x:auto;
+  }
+  .readme pre code{
+    background:none;border:0;padding:0;
+    font-size:11.5px;line-height:1.6;color:var(--fg);
+    white-space:pre;
+  }
+  .readme table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:12px}
+  .readme th,.readme td{
+    text-align:left;vertical-align:top;
+    padding:6px 12px 6px 0;border-bottom:1px solid var(--line);
+  }
+  .readme th{font-size:10px;font-weight:400;letter-spacing:.06em;color:var(--muted)}
+  .readme hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+
+  /* the download button in two parts: the wide label and the arrow */
+  .actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .split{
+    display:inline-flex;align-items:stretch;
+    border:1px solid var(--line);border-radius:2px;
+  }
+  .splitmain{
+    background:transparent;border:0;color:var(--muted);
+    font-family:inherit;font-size:11px;letter-spacing:.06em;
+    padding:7px 12px;cursor:pointer;
+    transition:color .15s;text-decoration:none;
+    display:flex;align-items:center;white-space:nowrap;
+  }
+  .splitarrow{
+    width:26px;padding:0;
+    background:transparent;border:0;border-left:1px solid var(--line);
+    color:var(--muted);font-family:inherit;font-size:8px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:color .15s;
+  }
+  .splitmain:hover,.splitarrow:hover{color:var(--fg)}
+
+  /* use online is plain text. no box, and no ring on focus. */
+  .uselink{
+    background:transparent;border:0;padding:0 0 2px;
+    font-family:inherit;font-size:11px;letter-spacing:.06em;
+    color:var(--muted);text-decoration:underline;
+    text-decoration-color:var(--faint);text-underline-offset:3px;
+    cursor:pointer;transition:color .15s;
+  }
+  .uselink:hover{color:var(--fg);text-decoration-color:var(--muted)}
+  .uselink:focus,.uselink:focus-visible{outline:none}
+
+  :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+  .dlwrap{position:relative;display:inline-flex}
+  .dlmenu{
+    position:absolute;top:100%;left:-1px;margin-top:6px;z-index:40;
+    display:flex;flex-direction:column;min-width:100%;
+    background:var(--bg);border:1px solid var(--line);border-radius:2px;
+    padding:4px 0;
+  }
+  .dlmenu.hide{display:none}
+  /* near the bottom of the page the menu opens upward, so no line is cut off */
+  .dlmenu.up{top:auto;bottom:100%;margin-top:0;margin-bottom:6px}
+  .dlitem{
+    padding:6px 11px;font-size:11px;letter-spacing:.06em;
+    color:var(--muted);text-decoration:none;white-space:nowrap;text-align:left;
+  }
+  .dlitem:hover{color:var(--fg)}
+
+  /* the unsigned note: a small window in the middle, only after a download starts */
+  .dlmodal{
+    position:fixed;z-index:70;left:50%;top:calc(50% + 26px);transform:translate(-50%,-50%);
+    width:calc(100% - 44px);max-width:320px;
+    background:var(--bg);border:1px solid var(--line);border-radius:2px;
+    padding:15px 17px 13px;text-align:left;
+  }
+  .dlmodal.hide{display:none}
+  .dlbackdrop{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.72)}
+  html.modal-open,html.modal-open body{overflow:hidden}
+  .dlbackdrop.hide{display:none}
+  .dlmodal p{font-size:11px;line-height:1.7;letter-spacing:.02em;color:var(--muted)}
+  .dlclose{
+    margin-top:12px;
+    background:transparent;border:1px solid var(--line);border-radius:2px;
+    color:var(--muted);font-family:inherit;font-size:10px;letter-spacing:.06em;
+    padding:4px 10px;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .dlclose:hover{color:var(--fg);border-color:var(--muted)}
+
+  /* the quiet line at the bottom of every page */
+  .foot{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+    margin-top:auto;padding-top:44px;
+    font-size:10.5px;line-height:1.6;letter-spacing:.02em;color:var(--faint);
+  }
+  .foot a{color:var(--faint);text-decoration:none}
+  .foot a:hover{color:var(--fg)}
+  .foot .sep{color:var(--line)}
+
+  @media (max-width:760px){
+    .wrap,.wide{width:100%;max-width:none;padding-left:22px;padding-right:22px}
+    .apphead{grid-template-columns:minmax(0,1fr);gap:20px}
+    .act{align-items:flex-start}
+    .act .actions{justify-content:flex-start}
+    .act .rdates{text-align:left}
+    .smallrow{justify-content:flex-start}
+    .detail{grid-template-columns:minmax(0,1fr);gap:32px}
+  }
+  @media (max-width:560px){
+    .wrap{padding:34px 18px 46px}
+    .row{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:20px 0}
+    .thumb img{width:96px;height:60px}
+    .wide{padding:26px 18px 46px}
+    .apphead{margin-top:20px}
+    .thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+
+  /* light mode follows the browser or system setting. dark stays the default. */
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f4f2;
+      --fg:#141414;
+      --muted:#5f5f5f;
+      --faint:#8a8a8a;
+      --line:#dcdcda;
+    }
+    /* #8a8a8a is 3.3:1 here, too low for text: quiet text uses the secondary tone */
+    .fnum,.foot{color:var(--muted)}
+    .foot a{color:var(--muted)}
+    .foot .sep{color:var(--line)}
+    .dlbackdrop{background:rgba(0,0,0,.35)}
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="https://saintmarzi.freebuff.site">saint marzi</a>
+    <p class="tagline">programs &amp; plugins</p>
+  </header>
+  <div class="sortbar">
+    <label class="sortlab" for="sort">sort</label>
+    <span class="sel">
+      <select id="sort">
+        <option value="new">newest first</option>
+        <option value="old">oldest first</option>
+        <option value="edited" selected>last edited</option>
+        <option value="az">a&ndash;z</option>
+        <option value="za">z&ndash;a</option>
+      </select>
+      <span class="caret" aria-hidden="true"></span>
+    </span>
+  </div>
+  <main id="list">
+    <article class="row" data-name="saintmeter" data-created="2026-12-09" data-edited="2026-12-12">
+      <a class="thumb" href="/saintmeter"><picture><source media="(prefers-color-scheme: light)" srcset="/img/saintmeter-light.webp"><img src="/img/saintmeter.webp" width="120" height="75" alt="preview of saintmeter"></picture></a>
+      <div class="rmain">
+        <h2 class="rname"><a href="/saintmeter">saintmeter</a></h2>
+        <p class="rline">a loudness meter for mixing your songs</p>
+        <p class="rdates">created 2026-12-09 &middot; last edited 2026-12-12</p>
+        <p class="rlinks"><a href="/saintmeter#readme">readme</a>
+          <a href="https://github.com/renderdrx-cmd/saintmeter-native">github</a>
+          <a href="/saintmeter#download">download</a></p>
+      </div>
+    </article>
+
+  </main>
+    <footer class="foot">
+      <a href="https://www.instagram.com/saint.marzi/" target="_blank" rel="noopener noreferrer">instagram</a>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <a href="/privacy">privacy</a>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <a href="/terms">terms</a>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <a href="/accessibility">accessibility</a>
+    </footer>
+</div>
+<script>
+(function(){
+  var s = document.getElementById("sort"), l = document.getElementById("list");
+  var rows = [].slice.call(l.querySelectorAll(".row"));
+  function key(r, k){ return r.getAttribute("data-" + k) || ""; }
+  s.addEventListener("change", function(){
+    var v = s.value, byName = v === "az" || v === "za", k = (v === "new" || v === "old") ? "created" : "edited";
+    rows.sort(function(a, b){
+      var x, y;
+      if (byName) {
+        x = key(a, "name").toLowerCase(); y = key(b, "name").toLowerCase();
+        if (x === y) return 0;
+        return (x < y ? -1 : 1) * (v === "az" ? 1 : -1);
+      }
+      x = key(a, k); y = key(b, k);
+      if (!x) return 1;
+      if (!y) return -1;
+      if (x === y) return 0;
+      return (x < y ? -1 : 1) * (v === "old" ? 1 : -1);
+    });
+    rows.forEach(function(r){ l.appendChild(r); });
+  });
+})();
+</script>
+</body>
+</html>

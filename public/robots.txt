@@ -1,0 +1,4 @@
+user-agent: *
+allow: /
+
+sitemap: https://saintmarzi-repos.freebuff.site/sitemap.xml

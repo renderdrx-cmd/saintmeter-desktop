@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "saintmeter",
+    "name": "saintmeter",
+    "line": "a loudness meter for mixing your songs",
+    "repo": "renderdrx-cmd/saintmeter-native",
+    "download": true,
+    "online": true,
+    "preview": "img/saintmeter.webp",
+    "icon": "img/saintmeter-icon.webp",
+    "readme": "readmes/saintmeter.md",
+    "created": "2026-12-09",
+    "edited": "2026-12-12",
+    "version": "1.0.0",
+    "released": "2026-12-12",
+    "shots": [
+      {
+        "src": "img/shot-1.webp",
+        "thumb": "img/thumb-1.webp",
+        "alt": "the advanced view: lufs, true peak and lra, the curve and the genre target",
+        "src_light": "img/shot-1-light.webp",
+        "thumb_light": "img/thumb-1-light.webp"
+      },
+      {
+        "src": "img/shot-2.webp",
+        "thumb": "img/thumb-2.webp",
+        "alt": "the basic view: one verdict against the genre target",
+        "src_light": "img/shot-2-light.webp",
+        "thumb_light": "img/thumb-2-light.webp"
+      },
+      {
+        "src": "img/shot-3.webp",
+        "thumb": "img/thumb-3.webp",
+        "alt": "a reference track with the difference to your own",
+        "src_light": "img/shot-3-light.webp",
+        "thumb_light": "img/thumb-3-light.webp"
+      },
+      {
+        "src": "img/shot-4.webp",
+        "thumb": "img/thumb-4.webp",
+        "alt": "the empty meter: drop a file or click to open one",
+        "src_light": "img/shot-4-light.webp",
+        "thumb_light": "img/thumb-4-light.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "lufs, true peak and lra in one view",
+        "text": "integrated loudness, true peak and loudness range, with a verdict against the genre target."
+      },
+      {
+        "title": "a curve you can scrub",
+        "text": "loudness over time with the target line. click or drag the curve, or use the arrow keys, to seek."
+      },
+      {
+        "title": "drag a file, or click to open",
+        "text": "drop a file on the window, or click the empty area. a new file stops the one that runs."
+      },
+      {
+        "title": "wav, mp3, aiff, flac, ogg, m4a",
+        "text": "aif, caf and aac open too. wma is not read."
+      },
+      {
+        "title": "streaming targets beside the standards",
+        "text": "the meter follows itu-r bs.1770-4 and ebu r128, and shows what each service does to your level."
+      },
+      {
+        "title": "the saved text holds every value",
+        "text": "the menu under the name saves one text file: the genre target, the peaks, the range and one row per service."
+      }
+    ],
+    "preview_light": "img/saintmeter-light.webp"
+  }
+]
