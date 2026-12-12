@@ -1,60 +1,50 @@
 # saintmeter desktop
 
-the saintmeter app as a native window for mac and windows. it runs the same single
-html file as the website. the meter works fully offline, and your audio files never
-leave the device. the only network call is the update check.
+the saintmeter app for mac and windows. it is the same meter as the website. the app
+is native rust now, with no browser engine inside, and it lives at
+[github.com/renderdrx-cmd/saintmeter-native](https://github.com/renderdrx-cmd/saintmeter-native).
 
-- one static file: `dist/index.html`
-- tauri v2 shell, no npm, no bundler, no framework
-- dark window (#191919), resizable, 1080 x 720 by default, 720 x 520 minimum
-- the app opens straight in the meter, not in the website landing view
+this repo holds the older webview build (tauri). it is retired: its downloads are gone
+from the site, and only the native app is offered from now on.
 
 ## what it is
 
-- free and fully open source: [github.com/renderdrx-cmd/saintmeter-desktop](https://github.com/renderdrx-cmd/saintmeter-desktop)
+- free and fully open source: [github.com/renderdrx-cmd/saintmeter-native](https://github.com/renderdrx-cmd/saintmeter-native)
 - nothing is uploaded: the audio file stays on your device and is never sent anywhere
 - no account, no sign-up, no tracking
 - install and use it right away
 - feedback goes straight to the maker by email: renderdrx@gmail.com
 
-## coming next
-
-- `1.5.0` - configurable shortcuts: every shortcut except play can be set in settings
-- `1.6.0` - history: the last readings stay in the app after a restart, and are removed on uninstall
-- `1.7.0` - uninstall details: show exactly what the uninstall button removes
-- `2.0.0` - the fully native rust app: same meter, no webview, much smaller download
-
-this is a plan and can change. the native app is being built at
-[github.com/renderdrx-cmd/saintmeter-native](https://github.com/renderdrx-cmd/saintmeter-native).
-
 ## download
 
-there are two builds. only the webview build is ready to download today.
+there are two ways in: online, or the native app. there is no other desktop build.
 
-### webview build
+- online: [saintmeter.freebuff.site](https://saintmeter.freebuff.site/), the meter in the browser, no install
+- windows: `saintmeter-<version>-windows-x64-setup.exe`
+- mac: `saintmeter-<version>-macos-arm64.zip` for apple silicon, `saintmeter-<version>-macos-x64.zip` for intel
 
-this repo, tauri. small download, it uses the system webview. this is the older way
-of shipping the app.
+all files are on the [releases page](https://github.com/renderdrx-cmd/saintmeter-native/releases/latest)
+of the native repo. the site reads the newest tag, so the links follow it by themselves.
 
-- mac: `.dmg` and `.zip`, apple silicon and intel. the zip holds the same app.
-- windows: `.exe` and `.msi` installers, plus a portable `.zip`.
+the build is not code signed. windows may warn about an unknown publisher: choose
+"more info", then "run anyway". only allow this one file.
 
-installers are in the [releases](https://github.com/renderdrx-cmd/saintmeter-desktop/releases).
+## coming next
 
-### native build
+the plan follows the native app now. the old webview build gets no more changes.
 
-rust, no webview. the real app: same meter, smaller and faster, no browser engine
-inside. it is not released yet, it is only in development at
-[github.com/renderdrx-cmd/saintmeter-native](https://github.com/renderdrx-cmd/saintmeter-native).
+- shortcuts: every shortcut except play can be set in settings
+- history: the last readings stay in the app after a restart, and are removed on uninstall
+- uninstall details: show exactly what the uninstall button removes
 
-the webview downloads in this repo will be removed once the native build is released,
-so there is only one app to download.
+these plans move from the old roadmap to the native app. this is a plan and can change.
 
 ## mac install
 
-1. open the dmg, then drag saintmeter to applications.
-2. first start: right click the app, then choose open.
-3. if mac says the app is damaged or cannot be verified, open the terminal and run:
+1. download the zip for your mac: `macos-arm64` for apple silicon, `macos-x64` for intel.
+2. unzip it, then drag saintmeter to applications.
+3. first start: right click the app, then choose open.
+4. if mac says the app is damaged or cannot be verified, open the terminal and run:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/saintmeter.app
@@ -62,18 +52,14 @@ xattr -dr com.apple.quarantine /Applications/saintmeter.app
 
    then start the app again.
 
-the zip file holds the same app, if the dmg gives trouble. unzip it, then drag
-saintmeter to applications.
-
-why this happens: the build is not signed with a paid apple certificate. the app is
-signed ad hoc, so it starts on the machine that built it, but a downloaded copy is
-marked by macos and can be blocked. the command above only removes the download flag
-for this one app. it does not turn off your protection and it does not change the app.
+why this happens: the build is not signed with a paid apple certificate. a downloaded
+copy is marked by macos and can be blocked. the command above only removes the download
+flag for this one app. it does not turn off your protection and it does not change the app.
 
 ## windows install
 
-run the installer. smart screen may show "windows protected your pc". choose "more
-info", then "run anyway".
+run `saintmeter-<version>-windows-x64-setup.exe`. smart screen may show "windows
+protected your pc". choose "more info", then "run anyway".
 
 the build is not code signed either. only allow this one file. do not turn off your
 protection in general.
@@ -93,9 +79,6 @@ a small gear sits in the top right corner of the app window. it opens:
 - uninstall saintmeter: asks first, then removes the app, its settings, its cache and its data.
 
 the version is a small gray number at the top left of the window.
-
-the gear is not in the web app. the code that adds it lives in `src-tauri/src/settings.js`,
-and tauri runs that file before the page loads.
 
 ## measurement check
 
@@ -137,7 +120,12 @@ reference run for any file:
 ffmpeg -hide_banner -nostats -i FILE.wav -af ebur128=peak=true -f null - 2>&1 | tail -8
 ```
 
-## run locally
+## the retired webview build
+
+the sections below describe the old tauri build in this repo. it is kept for history,
+it is not released any more, and the site does not offer it.
+
+### run locally
 
 you need rust and the tauri cli. there is no javascript build step.
 
@@ -150,7 +138,7 @@ cd src-tauri && cargo tauri dev
 
 the icons are not in the repository. the release workflow makes them before the build.
 
-## build installers
+### build installers
 
 ```sh
 cd src-tauri && cargo tauri build
@@ -158,7 +146,7 @@ cd src-tauri && cargo tauri build
 
 mac gives a `.dmg` and a `.app`, windows gives a `.msi` and a `.exe`.
 
-## release
+### release
 
 push a tag, or start the `release` workflow by hand with a tag as input.
 the version comes from `src-tauri/tauri.conf.json`.
@@ -177,7 +165,7 @@ the workflow builds three jobs:
 the mac jobs sign with `codesign --sign -` and then check it with
 `codesign --verify --deep --strict`. the job stops if the check fails.
 
-## files
+### files
 
 ```
 dist/index.html        the app page, copied from the site before each build
