@@ -50,9 +50,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsS https://saintmeter.freebuff.site/ -o dist/index.html
+          curl -fsSL https://saintmarzi-repos.freebuff.site/saintmeter/ -o dist/index.html
           grep -q 'id="brandBtn"' dist/index.html
-          grep -q 'id="dlPanel"' dist/index.html
+          grep -q 'id="dlMain"' dist/index.html
           # hard desktop marker: the app must never show the landing view
           sed -i.bak 's/<body>/<body data-desktop="1">/' dist/index.html
           rm -f dist/index.html.bak
