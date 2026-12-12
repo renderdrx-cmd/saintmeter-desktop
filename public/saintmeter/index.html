@@ -367,7 +367,7 @@
         <div class="idtext">
           <h1>saintmeter</h1>
           <p class="pline">a loudness meter for mixing your songs</p>
-          <p class="meta">version 1.0.0 &middot; 12 dec 2026</p>
+          <p class="meta">version 1.0.1 &middot; 12 dec 2026</p>
         </div>
       </div>
       <div class="act">
@@ -420,19 +420,19 @@
 <p>a free loudness meter for windows and mac: one file in, integrated lufs, true peak and loudness range out, against a genre target. native, no webview, no account, and the audio never leaves your computer.</p>
 <p>site: <a href="https://saintmarzi-repos.freebuff.site/saintmeter">https://saintmarzi-repos.freebuff.site/saintmeter</a> · repo: <a href="https://github.com/renderdrx-cmd/saintmeter-native">https://github.com/renderdrx-cmd/saintmeter-native</a></p>
 <h2>download</h2>
-<p>version 1.0.0, windows and mac.</p>
+<p>version 1.0.1, windows and mac.</p>
 <p>on windows, take the setup:</p>
 <ul>
-<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-windows-x64-setup.exe">saintmeter-1.0.0-windows-x64-setup.exe</a> - the normal download. it installs for your user only, without an admin prompt, at <code>%LOCALAPPDATA%\Programs\saintmeter</code>, and puts one saintMeter entry in the start menu and one line in the installed apps list.</li>
-<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-windows-x64.exe">saintmeter-1.0.0-windows-x64.exe</a> - the portable app, one file, nothing to install. keep it in a folder of its own: it updates itself in place.</li>
-<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-windows-x64.zip">saintmeter-1.0.0-windows-x64.zip</a> - the same exe in a zip.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-windows-x64-setup.exe">saintmeter-1.0.1-windows-x64-setup.exe</a> - the normal download. it installs for your user only, without an admin prompt, at <code>%LOCALAPPDATA%\Programs\saintmeter</code>, and puts one saintMeter entry in the start menu and one line in the installed apps list.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-windows-x64.exe">saintmeter-1.0.1-windows-x64.exe</a> - the portable app, one file, nothing to install. keep it in a folder of its own: it updates itself in place.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-windows-x64.zip">saintmeter-1.0.1-windows-x64.zip</a> - the same exe in a zip.</li>
 </ul>
 <p>on mac, take the dmg for your chip:</p>
 <ul>
-<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-arm64.dmg">saintmeter-1.0.0-macos-arm64.dmg</a> - apple silicon. open it, drag <code>saintmeter</code> into <code>Applications</code>.</li>
-<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-x64.dmg">saintmeter-1.0.0-macos-x64.dmg</a> - intel macs, the same way.</li>
-<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-arm64.zip">saintmeter-1.0.0-macos-arm64.zip</a> - the fallback: holds <code>saintmeter.app</code>, drag it to applications.</li>
-<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-x64.zip">saintmeter-1.0.0-macos-x64.zip</a> - the same app for intel macs, as a zip.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-arm64.dmg">saintmeter-1.0.1-macos-arm64.dmg</a> - apple silicon. open it, drag <code>saintmeter</code> into <code>Applications</code>.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-x64.dmg">saintmeter-1.0.1-macos-x64.dmg</a> - intel macs, the same way.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-arm64.zip">saintmeter-1.0.1-macos-arm64.zip</a> - the fallback: holds <code>saintmeter.app</code>, drag it to applications.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-x64.zip">saintmeter-1.0.1-macos-x64.zip</a> - the same app for intel macs, as a zip.</li>
 </ul>
 <h2>the warning the first time</h2>
 <p>the windows build is not signed with a paid certificate. windows may say "windows protected your pc": choose <em>more info</em>, then <em>run anyway</em>.</p>
@@ -473,6 +473,8 @@
 <ul>
 <li>load an audio file, show lufs, true peak and lra</li>
 <li>loudness over time, with the genre target line</li>
+<li>the advanced view draws the genre target line across the curve</li>
+<li>the window remembers its size and place. <code>reset window position</code> in the settings puts it back</li>
 <li>basic and advanced tabs</li>
 <li>verdict against a genre target</li>
 <li>reference track with the difference to the main track</li>
@@ -937,7 +939,7 @@ tools/make_icons.py  draws the app icon, the ico and the 1024 png for mac</code>
   // the native app is the only desktop build. links follow its newest release.
   var NATIVE_REPO = "renderdrx-cmd/saintmeter-native";
   // used when the releases api does not answer. set this to the newest release.
-  var NATIVE_FALLBACK = "v1.0.0";
+  var NATIVE_FALLBACK = "v1.0.1";
   // the release workflow writes the commit here. the site keeps the token.
   var BUILD = "__BUILD_SHA__";
   var APP_ENV = null;

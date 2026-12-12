@@ -9,20 +9,20 @@ https://github.com/renderdrx-cmd/saintmeter-native
 
 ## download
 
-version 1.0.0, windows and mac.
+version 1.0.1, windows and mac.
 
 on windows, take the setup:
 
-- [saintmeter-1.0.0-windows-x64-setup.exe](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-windows-x64-setup.exe) - the normal download. it installs for your user only, without an admin prompt, at `%LOCALAPPDATA%\Programs\saintmeter`, and puts one saintMeter entry in the start menu and one line in the installed apps list.
-- [saintmeter-1.0.0-windows-x64.exe](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-windows-x64.exe) - the portable app, one file, nothing to install. keep it in a folder of its own: it updates itself in place.
-- [saintmeter-1.0.0-windows-x64.zip](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-windows-x64.zip) - the same exe in a zip.
+- [saintmeter-1.0.1-windows-x64-setup.exe](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-windows-x64-setup.exe) - the normal download. it installs for your user only, without an admin prompt, at `%LOCALAPPDATA%\Programs\saintmeter`, and puts one saintMeter entry in the start menu and one line in the installed apps list.
+- [saintmeter-1.0.1-windows-x64.exe](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-windows-x64.exe) - the portable app, one file, nothing to install. keep it in a folder of its own: it updates itself in place.
+- [saintmeter-1.0.1-windows-x64.zip](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-windows-x64.zip) - the same exe in a zip.
 
 on mac, take the dmg for your chip:
 
-- [saintmeter-1.0.0-macos-arm64.dmg](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-arm64.dmg) - apple silicon. open it, drag `saintmeter` into `Applications`.
-- [saintmeter-1.0.0-macos-x64.dmg](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-x64.dmg) - intel macs, the same way.
-- [saintmeter-1.0.0-macos-arm64.zip](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-arm64.zip) - the fallback: holds `saintmeter.app`, drag it to applications.
-- [saintmeter-1.0.0-macos-x64.zip](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.0/saintmeter-1.0.0-macos-x64.zip) - the same app for intel macs, as a zip.
+- [saintmeter-1.0.1-macos-arm64.dmg](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-arm64.dmg) - apple silicon. open it, drag `saintmeter` into `Applications`.
+- [saintmeter-1.0.1-macos-x64.dmg](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-x64.dmg) - intel macs, the same way.
+- [saintmeter-1.0.1-macos-arm64.zip](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-arm64.zip) - the fallback: holds `saintmeter.app`, drag it to applications.
+- [saintmeter-1.0.1-macos-x64.zip](https://github.com/renderdrx-cmd/saintmeter-native/releases/download/v1.0.1/saintmeter-1.0.1-macos-x64.zip) - the same app for intel macs, as a zip.
 
 ## the warning the first time
 
@@ -102,6 +102,8 @@ straight to the maker, by email: renderdrx@gmail.com. the settings panel has a
 
 - load an audio file, show lufs, true peak and lra
 - loudness over time, with the genre target line
+- the advanced view draws the genre target line across the curve
+- the window remembers its size and place. `reset window position` in the settings puts it back
 - basic and advanced tabs
 - verdict against a genre target
 - reference track with the difference to the main track
