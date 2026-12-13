@@ -15,17 +15,20 @@ https://github.com/renderdrx-cmd/saintphonecheck
 
 ## download
 
-version 0.5.3, windows x64.
+version 0.6.0, windows x64 and macos universal.
 
-- [saintphonecheck-0.5.3-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.3/saintphonecheck-0.5.3-windows-x64.zip) - the plug-in and its readme. newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
+- [saintphonecheck-0.6.0-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-windows-x64.zip) - the plug-in and its readme.
+- [saintphonecheck-0.6.0-macos.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-macos.zip) - the same plug-in for mac, apple silicon and intel.
+
+newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
 
 works in any daw that loads vst3: fl studio, ableton live, cubase, reaper,
 studio one, bitwig, and the rest. it is not tied to one daw.
 
 ## install
 
-1. unzip the file.
-2. copy the `saintphonecheck.vst3` folder into `C:\Program Files\Common Files\VST3\`.
+1. unzip the file for your system.
+2. windows: put the `saintphonecheck.vst3` folder into `C:\Program Files\Common Files\VST3\`. macos: put `saintphonecheck.vst3` into `~/Library/Audio/Plug-Ins/VST3/`.
 3. open it in the daw as an insert on the master, or on any stereo track.
 4. the first start asks for a firewall rule: **allow it on private networks**.
    without that rule the phone cannot reach the plug-in. the plug-in never

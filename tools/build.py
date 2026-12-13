@@ -81,7 +81,9 @@ def refresh(tools):
         if edited is not None and tool.get("edited", "") != edited:
             tool["edited"] = edited
             changed = True
-        if tool.get("download"):
+        # a tool that lists its own files keeps the version it names in
+        # tools.json, so the line and the links never point at two versions.
+        if tool.get("download") and not tool.get("downloads"):
             version, day = github_release(tool["repo"])
             if version is not None and tool.get("version", "") != version:
                 tool["version"] = version
@@ -656,6 +658,7 @@ def build():
         elif tool.get("download"):
             download_block = fill(DOWNLOAD_PLAIN, REPO=tool.get("repo") or "")
             script = fill(plain, REPO=tool.get("repo") or "",
+                          FILES=json.dumps(tool.get("downloads") or [], ensure_ascii=False),
                           NAME=tool["name"], VERSION=tool.get("version") or "",
                           NOTE=note_html if unsigned_note else "")
         else:

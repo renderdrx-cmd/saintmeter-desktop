@@ -346,7 +346,7 @@
         <div class="idtext">
           <h1>saintphonecheck</h1>
           <p class="pline">hear the mix from the daw on your phone, over your own wifi</p>
-          <p class="meta">version 0.5.3 &middot; 13 dec 2026</p>
+          <p class="meta">version 0.6.0 &middot; 13 dec 2026</p>
         </div>
       </div>
       <div class="act">
@@ -395,15 +395,17 @@
 <p>in the test setup the delay is about 90 to 150 ms. the buffer sits at 60 ms on a good line and grows by itself, up to 400 ms, when the wi-fi gets bad. your own number depends on your network. the phone page shows the real total delay and the round-trip time.</p>
 <p>site: <a href="https://saintmarzi-repos.freebuff.site/saintphonecheck">https://saintmarzi-repos.freebuff.site/saintphonecheck</a> · repo: <a href="https://github.com/renderdrx-cmd/saintphonecheck">https://github.com/renderdrx-cmd/saintphonecheck</a></p>
 <h2>download</h2>
-<p>version 0.5.3, windows x64.</p>
+<p>version 0.6.0, windows x64 and macos universal.</p>
 <ul>
-<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.3/saintphonecheck-0.5.3-windows-x64.zip">saintphonecheck-0.5.3-windows-x64.zip</a> - the plug-in and its readme. newer builds are on the <a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/latest">releases page</a>.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-windows-x64.zip">saintphonecheck-0.6.0-windows-x64.zip</a> - the plug-in and its readme.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-macos.zip">saintphonecheck-0.6.0-macos.zip</a> - the same plug-in for mac, apple silicon and intel.</li>
 </ul>
+<p>newer builds are on the <a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/latest">releases page</a>.</p>
 <p>works in any daw that loads vst3: fl studio, ableton live, cubase, reaper, studio one, bitwig, and the rest. it is not tied to one daw.</p>
 <h2>install</h2>
 <ol>
-<li>unzip the file.</li>
-<li>copy the <code>saintphonecheck.vst3</code> folder into <code>C:\Program Files\Common Files\VST3\</code>.</li>
+<li>unzip the file for your system.</li>
+<li>windows: put the <code>saintphonecheck.vst3</code> folder into <code>C:\Program Files\Common Files\VST3\</code>. macos: put <code>saintphonecheck.vst3</code> into <code>~/Library/Audio/Plug-Ins/VST3/</code>.</li>
 <li>open it in the daw as an insert on the master, or on any stereo track.</li>
 <li>the first start asks for a firewall rule: <strong>allow it on private networks</strong>. without that rule the phone cannot reach the plug-in. the plug-in never changes firewall rules itself.</li>
 <li>open the editor and scan the qr code with the phone camera. the page shows <code>waiting for sound</code>, then <code>playing</code>, with a level that moves.</li>
@@ -468,42 +470,20 @@
   </div>
 </div>
 <script>
-// a tool with a download and no online version: the button points at the file
-// in the newest release, the arrow lists every file. the same buttons as the
+// a tool with a download and no online version: the wide part gives the file
+// for this machine, the arrow lists every file. the same buttons as the
 // saintmeter page, so the top of a tool page looks the same everywhere.
+// the files come from the tool's "downloads" list in tools.json, so a new
+// version needs no change here.
 (function(){
   "use strict";
 
   var REPO = "renderdrx-cmd/saintphonecheck";
-  var FALLBACK = "v0.5.3";
+  var FILES = [{"os": "windows", "label": "windows x64", "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-windows-x64.zip"}, {"os": "macos", "label": "macos universal", "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-macos.zip"}];
   var dlMain = document.getElementById("dlMain");
   var dlMore = document.getElementById("dlMore");
   var dlMenu = document.getElementById("dlMenu");
   if (!dlMain || !dlMore || !dlMenu) return;
-
-  // label, file suffix, kind. one list makes every entry.
-  var MENU = [
-    ["dlWinZip", "windows x64 zip", "windows-x64.zip", "win"]
-  ];
-  var LINKS = {};
-
-  function byName(tag, suffix){
-    var v = String(tag).replace(/^v/, "");
-    return "https://github.com/" + REPO + "/releases/download/" + tag + "/saintphonecheck-" + v + "-" + suffix;
-  }
-
-  function setLinks(tag, assets){
-    if (!tag) return;
-    for (var i = 0; i < MENU.length; i++) {
-      var suffix = MENU[i][2], href = "";
-      if (assets) for (var j = 0; j < assets.length; j++) {
-        var n = (assets[j] && assets[j].name) || "";
-        if (n.slice(-suffix.length) === suffix) { href = assets[j].browser_download_url; break; }
-      }
-      LINKS[MENU[i][0]].href = href || byName(tag, suffix);
-    }
-    dlMain.href = LINKS[MENU[0][0]].href;
-  }
 
   // a small window can follow the click. it is its own block at the end of
   // the page, and only a tool that asks for it has that block.
@@ -511,28 +491,70 @@
     if (typeof window.dlAfter === "function") window.dlAfter(kind);
   }
 
-  function build(){
-    for (var i = 0; i < MENU.length; i++) {
+  // which system is this. the browser's own signal first, then the user agent,
+  // and a phone or a tablet is its own case: it gets no desktop file.
+  function detectOS(){
+    var ua = navigator.userAgent || "";
+    var plat = "";
+    try {
+      var d = navigator.userAgentData;
+      plat = (d && d.platform) || navigator.platform || "";
+    } catch (e) { plat = navigator.platform || ""; }
+    plat = ("" + plat).toLowerCase();
+    var touch = (navigator.maxTouchPoints || 0) > 1;
+
+    if (/android|iphone|ipod|ipad/.test(plat) || /android|iphone|ipod|ipad/.test(ua) ||
+        (touch && /^mac/.test(plat))) return "mobile";
+
+    if (/^win/.test(plat)) return "windows";
+    if (/^mac/.test(plat)) return "macos";
+    if (/^android/.test(plat)) return "mobile";
+    if (/^linux|^x11/.test(plat)) return "linux";
+    if (/^chrome os|^cros/.test(plat)) return "";
+
+    if (/windows|win32|win64/i.test(ua)) return "windows";
+    if (/iphone|ipad|ipod|android/i.test(ua)) return "mobile";
+    if (/mac os x|macintosh/i.test(ua)) return "macos";
+    if (/cros/i.test(ua)) return "";
+    if (/linux|x11/i.test(ua)) return "linux";
+    return "";
+  }
+
+  // the file for a system, from the one list. null when the list has none.
+  function pick(os){
+    for (var i = 0; i < FILES.length; i++) if (FILES[i].os === os) return FILES[i];
+    return null;
+  }
+
+  // the wide part: one click, the file for this machine
+  function setMain(){
+    var os = detectOS(), f = pick(os);
+    if (f) {
+      dlMain.textContent = os === "macos" ? "download for mac" : "download for " + os;
+      dlMain.href = f.url;
+      return;
+    }
+    // a phone, or a system we cannot name: no guess, the page with every file
+    dlMain.textContent = "download";
+    dlMain.href = "https://github.com/" + REPO + "/releases/latest";
+  }
+
+  // every file. the platform you are on comes first, then the rest.
+  function buildMenu(){
+    dlMenu.textContent = "";
+    var first = pick(detectOS());
+    var ordered = first ? [first] : [];
+    for (var i = 0; i < FILES.length; i++) if (FILES[i] !== first) ordered.push(FILES[i]);
+    for (var j = 0; j < ordered.length; j++) {
       (function(item){
         var a = document.createElement("a");
         a.className = "dlitem";
-        a.id = item[0];
-        a.textContent = item[1];
-        a.href = "#";
-        a.addEventListener("click", function(){ closeMenu(); after(item[3]); });
-        LINKS[item[0]] = a;
+        a.textContent = item.label;
+        a.href = item.url;
+        a.addEventListener("click", function(){ closeMenu(); after(item.os); });
         dlMenu.appendChild(a);
-      })(MENU[i]);
+      })(ordered[j]);
     }
-    // a fixed version first, so a button never leads nowhere
-    setLinks(FALLBACK, null);
-  }
-
-  function load(){
-    fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { cache: "no-store" })
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(d){ if (d && d.tag_name) setLinks(d.tag_name, d.assets); })
-      .catch(function(){});
   }
 
   function menuOpen(){ return !dlMenu.classList.contains("hide"); }
@@ -548,7 +570,7 @@
   }
 
   dlMore.addEventListener("click", function(){ if (menuOpen()) closeMenu(); else openMenu(); });
-  dlMain.addEventListener("click", function(){ after("win"); });
+  dlMain.addEventListener("click", function(){ after(detectOS()); });
   document.addEventListener("click", function(e){
     var t = e.target;
     var inDownload = !!(t && t.closest && t.closest(".dlwrap"));
@@ -556,8 +578,8 @@
     closeMenu();
   });
 
-  build();
-  load();
+  buildMenu();
+  setMain();
 })();
 </script>
 
