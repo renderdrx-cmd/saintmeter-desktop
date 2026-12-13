@@ -589,7 +589,6 @@ def small_buttons(tool):
     if not tool.get("repo"):
         return ""
     rows = [
-        '<a class="sbtn" href="%s/%s">website</a>' % (SITE, tool["slug"]),
         '<a class="sbtn" href="https://github.com/%s">github</a>' % tool["repo"],
     ]
     if tool.get("download"):
