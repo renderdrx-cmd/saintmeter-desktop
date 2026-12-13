@@ -1,5 +1,56 @@
 [
   {
+    "slug": "saintphonecheck",
+    "name": "saintphonecheck",
+    "line": "hear the mix from the daw on your phone, over your own wifi",
+    "repo": "renderdrx-cmd/saintphonecheck",
+    "download": true,
+    "online": false,
+    "preview": "img/saintphonecheck.webp",
+    "preview_light": "img/saintphonecheck-light.webp",
+    "icon": "img/saintphonecheck-icon.webp",
+    "readme": "readmes/saintphonecheck.md",
+    "created": "2026-12-12",
+    "edited": "2026-12-13",
+    "version": "0.4.0",
+    "released": "2026-12-13",
+    "shots": [
+      {
+        "src": "img/spc-1.webp",
+        "thumb": "img/spc-thumb-1.webp",
+        "alt": "the phone page: the level bar, the peak and short-term meter, and the mono button",
+        "src_light": "img/spc-1-light.webp",
+        "thumb_light": "img/spc-thumb-1-light.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "the mix on your phone",
+        "text": "a vst3 on any stereo track sends the stereo mix to a page in the phone's browser. no app, no account, and nothing leaves your network."
+      },
+      {
+        "title": "lossless by default, opus when the wifi is weak",
+        "text": "48 khz stereo f32 over plain http, about 3 mbit/s on a lan. opus at 48 khz, 320 kbps, is the fallback. 44.1, 48 and 96 khz hosts arrive as 48 khz."
+      },
+      {
+        "title": "a jitter buffer, and one line that shows it",
+        "text": "it starts at 150 ms and settles at its 120 ms floor. the page shows stutter: 0 · buffer: 120 ms."
+      },
+      {
+        "title": "a meter and a mono button on the phone",
+        "text": "peak left and right, short-term loudness in lufs, and mono that sums the two channels without a gap."
+      },
+      {
+        "title": "more than one phone at once",
+        "text": "every phone has its own buffer, so a new scan does not push out a phone that is already playing. the editor counts them."
+      },
+      {
+        "title": "reconnect without a new scan",
+        "text": "after a screen off or a wifi blip the page shows reconnecting and goes back to playing by itself. the token stays in its url."
+      }
+    ]
+  },
+  {
     "slug": "saintmeter",
     "name": "saintmeter",
     "line": "a loudness meter for mixing your songs",

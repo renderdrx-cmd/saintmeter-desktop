@@ -484,6 +484,17 @@ DOWNLOAD = """        <div class="actions">
         </div>
 """
 
+DOWNLOAD_PLAIN = """        <div class="actions">
+          <div class="dlwrap">
+            <div class="split">
+              <a class="splitmain" id="dlMain" href="https://github.com/@REPO@/releases/latest">download for windows</a>
+              <button class="splitarrow" id="dlMore" type="button" aria-expanded="false" aria-controls="dlMenu" aria-label="all downloads"><span aria-hidden="true">&#9662;</span></button>
+            </div>
+            <div class="dlmenu hide" id="dlMenu"></div>
+          </div>
+        </div>
+"""
+
 FOOT = """    <footer class="foot">
       <a href="https://www.instagram.com/saint.marzi/" target="_blank" rel="noopener noreferrer">instagram</a>
       <span class="sep" aria-hidden="true">&middot;</span>
@@ -607,10 +618,9 @@ def build():
 
     css = (ROOT / "tools" / "post.css").read_text(encoding="utf-8")
     meter = (ROOT / "tools" / "meter.html").read_text(encoding="utf-8")
-
-    if any(t.get("download") and not t.get("online") for t in tools):
-        raise SystemExit("a tool with a download needs the download script: "
-                         "give it online: true and a meter, or drop download: true")
+    # a tool with a download and no online version gets the small download
+    # script: the same buttons, without the meter behind them.
+    plain = (ROOT / "tools" / "download.html").read_text(encoding="utf-8")
 
     # the hub
     rows = []
@@ -627,7 +637,8 @@ def build():
                          LINKS=tool_links(tool, "/%s" % tool["slug"])))
     hub_body = fill(HUB, ROWS="\n".join(rows), FOOT=FOOT.rstrip("\n"))
     hub = page("saint marzi — programs & plugins",
-               "programs and plugins by saint marzi: saintmeter, a loudness meter.",
+               "programs and plugins by saint marzi: saintmeter, a loudness meter, "
+               "and saintphonecheck, the mix from the daw on your phone.",
                SITE + "/", css, hub_body)
 
     # one page per tool
@@ -635,19 +646,27 @@ def build():
     for tool in tools:
         readme = (ROOT / tool["readme"]).read_text(encoding="utf-8")
         repo = tool.get("repo") or ""
+        if tool.get("online"):
+            download_block, script = DOWNLOAD, meter
+        elif tool.get("download"):
+            download_block = fill(DOWNLOAD_PLAIN, REPO=tool.get("repo") or "")
+            script = fill(plain, REPO=tool.get("repo") or "",
+                          NAME=tool["name"], VERSION=tool.get("version") or "")
+        else:
+            download_block, script = "", ""
         body = fill(TOOL,
                     SLUG=tool["slug"],
                     NAME=html.escape(tool["name"]),
                     LINE=html.escape(tool["line"]),
                     ICONFILE=html.escape(tool.get("icon") or tool["preview"], quote=True),
                     VERSION=version_html(tool),
-                    DOWNLOAD=DOWNLOAD if tool.get("download") else "",
+                    DOWNLOAD=download_block,
                     SMALL=small_buttons(tool),
                     DATES=dates_html(tool, "          "),
                     DETAIL=detail_html(tool),
                     README=markdown(readme, repo),
                     FOOT=FOOT,
-                    METER=meter if tool.get("online") else "",
+                    METER=script,
                     GALLERYJS=GALLERYJS if tool.get("shots") else "")
         pages.append((tool, page(
             "%s — %s" % (tool["name"], tool["line"]),

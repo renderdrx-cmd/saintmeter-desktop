@@ -1,0 +1,122 @@
+<div id="dlBackdrop" class="dlbackdrop hide"></div>
+<div id="dlNote" class="dlmodal hide" role="dialog" aria-describedby="dlNoteText">
+  <p id="dlNoteText"></p>
+  <button class="dlclose" id="dlNoteClose" type="button">close</button>
+</div>
+
+<script>
+// a tool with a download and no online version: the button points at the file
+// in the newest release, the arrow lists every file. the same buttons as the
+// saintmeter page, so the top of a tool page looks the same everywhere.
+(function(){
+  "use strict";
+
+  var REPO = "@REPO@";
+  var FALLBACK = "v@VERSION@";
+  var dlMain = document.getElementById("dlMain");
+  var dlMore = document.getElementById("dlMore");
+  var dlMenu = document.getElementById("dlMenu");
+  var dlNote = document.getElementById("dlNote");
+  var dlNoteText = document.getElementById("dlNoteText");
+  var dlNoteClose = document.getElementById("dlNoteClose");
+  var dlBackdrop = document.getElementById("dlBackdrop");
+  var postEl = document.getElementById("post");
+  if (!dlMain || !dlMore || !dlMenu) return;
+
+  // label, file suffix, note kind. one list makes every entry.
+  var MENU = [
+    ["dlWinZip", "windows x64 zip", "windows-x64.zip", "win"]
+  ];
+  var LINKS = {};
+
+  function byName(tag, suffix){
+    var v = String(tag).replace(/^v/, "");
+    return "https://github.com/" + REPO + "/releases/download/" + tag + "/@NAME@-" + v + "-" + suffix;
+  }
+
+  function setLinks(tag, assets){
+    if (!tag) return;
+    for (var i = 0; i < MENU.length; i++) {
+      var suffix = MENU[i][2], href = "";
+      if (assets) for (var j = 0; j < assets.length; j++) {
+        var n = (assets[j] && assets[j].name) || "";
+        if (n.slice(-suffix.length) === suffix) { href = assets[j].browser_download_url; break; }
+      }
+      LINKS[MENU[i][0]].href = href || byName(tag, suffix);
+    }
+    dlMain.href = LINKS[MENU[0][0]].href;
+  }
+
+  function build(){
+    for (var i = 0; i < MENU.length; i++) {
+      (function(item){
+        var a = document.createElement("a");
+        a.className = "dlitem";
+        a.id = item[0];
+        a.textContent = item[1];
+        a.href = "#";
+        a.addEventListener("click", function(){ closeMenu(); openNote(item[3]); });
+        LINKS[item[0]] = a;
+        dlMenu.appendChild(a);
+      })(MENU[i]);
+    }
+    // a fixed version first, so a button never leads nowhere
+    setLinks(FALLBACK, null);
+  }
+
+  function load(){
+    fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if (d && d.tag_name) setLinks(d.tag_name, d.assets); })
+      .catch(function(){});
+  }
+
+  function menuOpen(){ return !dlMenu.classList.contains("hide"); }
+  function openMenu(){
+    dlMenu.classList.remove("hide");
+    dlMenu.classList.remove("up");
+    if (dlMenu.getBoundingClientRect().bottom > window.innerHeight - 10) dlMenu.classList.add("up");
+    dlMore.setAttribute("aria-expanded", "true");
+  }
+  function closeMenu(){
+    dlMenu.classList.add("hide");
+    dlMore.setAttribute("aria-expanded", "false");
+  }
+
+  var NOTE_WIN = "this build is not signed. windows may warn about an unknown publisher. choose more info and then run anyway.";
+
+  function noteOpen(){ return !dlNote.classList.contains("hide"); }
+  function openNote(){
+    if (!dlNote) return;
+    dlNoteText.textContent = NOTE_WIN;
+    document.documentElement.classList.add("modal-open");
+    if (postEl) postEl.inert = true;
+    if (dlBackdrop) dlBackdrop.classList.remove("hide");
+    dlNote.classList.remove("hide");
+    if (dlNoteClose) dlNoteClose.focus();
+  }
+  function closeNote(){
+    if (!noteOpen()) return;
+    var inside = dlNote.contains(document.activeElement);
+    dlNote.classList.add("hide");
+    if (dlBackdrop) dlBackdrop.classList.add("hide");
+    document.documentElement.classList.remove("modal-open");
+    if (postEl) postEl.inert = false;
+    if (inside) dlMore.focus();
+  }
+
+  dlMore.addEventListener("click", function(){ if (menuOpen()) closeMenu(); else openMenu(); });
+  dlMain.addEventListener("click", function(){ openNote(); });
+  if (dlNoteClose) dlNoteClose.addEventListener("click", closeNote);
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    var inDownload = !!(t && t.closest && t.closest(".dlwrap"));
+    if (noteOpen() && !inDownload && !(t && t.closest && t.closest("#dlNote"))) closeNote();
+    if (!menuOpen() || inDownload) return;
+    closeMenu();
+  });
+
+  build();
+  load();
+})();
+</script>

@@ -1,6 +1,6 @@
 // the hub lives at saintmarzi-repos.freebuff.site. every page is served from public/.
 // these pages are written without a trailing slash. the server answers both.
-const PAGES = new Set(["/saintmeter", "/privacy", "/terms", "/accessibility"]);
+const PAGES = new Set(["/saintmeter", "/saintphonecheck", "/privacy", "/terms", "/accessibility"]);
 
 export default {
   async fetch(request, env) {
