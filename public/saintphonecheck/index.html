@@ -346,7 +346,7 @@
         <div class="idtext">
           <h1>saintphonecheck</h1>
           <p class="pline">hear the mix from the daw on your phone, over your own wifi</p>
-          <p class="meta">version 0.6.0 &middot; 13 dec 2026</p>
+          <p class="meta">version 0.6.1 &middot; 13 dec 2026</p>
         </div>
       </div>
       <div class="act">
@@ -391,14 +391,14 @@
 
     <section id="readme" class="sect readme">
       <p class="label">readme</p>
-<p>a free vst3 plug-in for windows that sends the stereo mix of your daw to your phone, over your own wifi. you load it on a track, the editor shows a qr code, you scan it once, and the mix plays in the phone's browser. no account, no cloud, nothing leaves your network.</p>
+<p>a free vst3 plug-in for windows and macos that sends the stereo mix of your daw to your phone, over your own wifi. you load it on a track, the editor shows a qr code, you scan it once, and the mix plays in the phone's browser. no account, no cloud, nothing leaves your network.</p>
 <p>in the test setup the delay is about 90 to 150 ms. the buffer sits at 60 ms on a good line and grows by itself, up to 400 ms, when the wi-fi gets bad. your own number depends on your network. the phone page shows the real total delay and the round-trip time.</p>
 <p>site: <a href="https://saintmarzi-repos.freebuff.site/saintphonecheck">https://saintmarzi-repos.freebuff.site/saintphonecheck</a> · repo: <a href="https://github.com/renderdrx-cmd/saintphonecheck">https://github.com/renderdrx-cmd/saintphonecheck</a></p>
 <h2>download</h2>
-<p>version 0.6.0, windows x64 and macos universal.</p>
+<p>version 0.6.1, windows x64 and macos universal.</p>
 <ul>
-<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-windows-x64.zip">saintphonecheck-0.6.0-windows-x64.zip</a> - the plug-in and its readme.</li>
-<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-macos.zip">saintphonecheck-0.6.0-macos.zip</a> - the same plug-in for mac, apple silicon and intel.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-windows-x64.zip">saintphonecheck-0.6.1-windows-x64.zip</a> - the plug-in and its readme.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-macos.zip">saintphonecheck-0.6.1-macos.zip</a> - the same plug-in for mac, apple silicon and intel.</li>
 </ul>
 <p>newer builds are on the <a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/latest">releases page</a>.</p>
 <p>works in any daw that loads vst3: fl studio, ableton live, cubase, reaper, studio one, bitwig, and the rest. it is not tied to one daw.</p>
@@ -444,6 +444,7 @@
 <h2>what it needs</h2>
 <ul>
 <li>windows 10 or 11, 64-bit.</li>
+<li>macos 11 or newer, apple silicon and intel.</li>
 <li>a daw that loads vst3.</li>
 <li>a phone on the same wi-fi.</li>
 </ul>
@@ -479,7 +480,7 @@
   "use strict";
 
   var REPO = "renderdrx-cmd/saintphonecheck";
-  var FILES = [{"os": "windows", "label": "windows x64", "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-windows-x64.zip"}, {"os": "macos", "label": "macos universal", "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-macos.zip"}];
+  var FILES = [{"os": "windows", "label": "windows x64", "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-windows-x64.zip"}, {"os": "macos", "label": "macos universal", "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-macos.zip"}];
   var dlMain = document.getElementById("dlMain");
   var dlMore = document.getElementById("dlMore");
   var dlMenu = document.getElementById("dlMenu");

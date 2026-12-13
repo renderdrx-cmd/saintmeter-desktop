@@ -1,7 +1,7 @@
 # saintphonecheck
 
-a free vst3 plug-in for windows that sends the stereo mix of your daw to your
-phone, over your own wifi. you load it on a track, the editor shows a qr code,
+a free vst3 plug-in for windows and macos that sends the stereo mix of your daw
+to your phone, over your own wifi. you load it on a track, the editor shows a qr code,
 you scan it once, and the mix plays in the phone's browser. no account, no
 cloud, nothing leaves your network.
 
@@ -15,10 +15,10 @@ https://github.com/renderdrx-cmd/saintphonecheck
 
 ## download
 
-version 0.6.0, windows x64 and macos universal.
+version 0.6.1, windows x64 and macos universal.
 
-- [saintphonecheck-0.6.0-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-windows-x64.zip) - the plug-in and its readme.
-- [saintphonecheck-0.6.0-macos.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.0/saintphonecheck-0.6.0-macos.zip) - the same plug-in for mac, apple silicon and intel.
+- [saintphonecheck-0.6.1-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-windows-x64.zip) - the plug-in and its readme.
+- [saintphonecheck-0.6.1-macos.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-macos.zip) - the same plug-in for mac, apple silicon and intel.
 
 newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
 
@@ -97,6 +97,7 @@ gives a delay of about 90 to 150 ms.
 ## what it needs
 
 - windows 10 or 11, 64-bit.
+- macos 11 or newer, apple silicon and intel.
 - a daw that loads vst3.
 - a phone on the same wi-fi.
 
