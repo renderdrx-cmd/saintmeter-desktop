@@ -1,0 +1,53 @@
+<div id="dlBackdrop" class="dlbackdrop hide"></div>
+<div id="dlNote" class="dlmodal hide" role="dialog" aria-describedby="dlNoteText">
+  <p id="dlNoteText"></p>
+  <button class="dlclose" id="dlNoteClose" type="button">close</button>
+</div>
+<script>
+// the note about an unsigned build: a small window, only after a download
+// starts. a tool page gets this block only when its entry sets
+// "unsignedNote": true.
+(function(){
+  "use strict";
+
+  var NOTE_WIN = "this build is not signed. windows may warn about an unknown publisher. choose more info and then run anyway.";
+  var dlNote = document.getElementById("dlNote");
+  var dlNoteText = document.getElementById("dlNoteText");
+  var dlNoteClose = document.getElementById("dlNoteClose");
+  var dlBackdrop = document.getElementById("dlBackdrop");
+  var dlMore = document.getElementById("dlMore");
+  var postEl = document.getElementById("post");
+  if (!dlNote || !dlNoteText || !dlNoteClose || !dlBackdrop) return;
+
+  function noteOpen(){ return !dlNote.classList.contains("hide"); }
+
+  function openNote(){
+    dlNoteText.textContent = NOTE_WIN;
+    document.documentElement.classList.add("modal-open");
+    if (postEl) postEl.inert = true;
+    dlBackdrop.classList.remove("hide");
+    dlNote.classList.remove("hide");
+    dlNoteClose.focus();
+  }
+
+  function closeNote(){
+    if (!noteOpen()) return;
+    var inside = dlNote.contains(document.activeElement);
+    dlNote.classList.add("hide");
+    dlBackdrop.classList.add("hide");
+    document.documentElement.classList.remove("modal-open");
+    if (postEl) postEl.inert = false;
+    if (inside && dlMore) dlMore.focus();
+  }
+
+  // the download button and the list ask for the note through this hook
+  window.dlAfter = openNote;
+  dlNoteClose.addEventListener("click", closeNote);
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if (!noteOpen()) return;
+    if (t && t.closest && (t.closest(".dlwrap") || t.closest("#dlNote"))) return;
+    closeNote();
+  });
+})();
+</script>
