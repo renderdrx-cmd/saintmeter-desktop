@@ -5,18 +5,19 @@ phone, over your own wifi. you load it on a track, the editor shows a qr code,
 you scan it once, and the mix plays in the phone's browser. no account, no
 cloud, nothing leaves your network.
 
-in the test setup the delay is about 90 to 150 ms. the buffer moves by itself
-between 60 and 400 ms, so the stream stays steady on a weak wi-fi. your own
-number depends on your network. the phone page shows it.
+in the test setup the delay is about 90 to 150 ms. the buffer sits at 60 ms on a
+good line and grows by itself, up to 400 ms, when the wi-fi gets bad. your own
+number depends on your network. the phone page shows the real total delay and
+the round-trip time.
 
 site: https://saintmarzi-repos.freebuff.site/saintphonecheck · repo:
 https://github.com/renderdrx-cmd/saintphonecheck
 
 ## download
 
-version 0.5.0, windows x64.
+version 0.5.2, windows x64.
 
-- [saintphonecheck-0.5.0-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.0/saintphonecheck-0.5.0-windows-x64.zip) - the plug-in and its readme. newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
+- [saintphonecheck-0.5.2-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.2/saintphonecheck-0.5.2-windows-x64.zip) - the plug-in and its readme. newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
 
 works in any daw that loads vst3: fl studio, ableton live, cubase, reaper,
 studio one, bitwig, and the rest. it is not tied to one daw.
@@ -59,17 +60,19 @@ side of the iphone, then raise the volume.
   with local candidates only. no stun, no turn, no server outside the lan.
 - a resampler takes the host rate: 44.1, 48 and 96 khz all arrive as 48 khz on
   the phone.
-- the jitter buffer starts at 60 ms, has that same floor, grows by 10 ms when
-  the queue gets thin, 50 ms more after a repeat, and stops at 400 ms. it
-  shrinks by 5 ms only after 5 s without a growth, so a weak line keeps its
-  buffer. in the test setup this gives a delay of about 90 to 150 ms.
+- the jitter buffer sits at 60 ms on a good line and never goes below it. it
+grows only when audio arrives too late: a repeated block raises it at once by
+50 ms, up to 400 ms. after 5 s without a repeat it comes back down, so a weak
+line keeps its buffer and a good line keeps the floor. in the test setup this
+gives a delay of about 90 to 150 ms.
 - if the queue empties, the last block repeats with a short fade and the
   stutter counter goes up by one. the sound does not stop.
 
 ## the phone page
 
-- `latency: 136 ms total`: the audio in the buffer plus what the browser adds
-  on its own. on the opus path the same line adds `· 2 ms rtt`. send the line
+- `latency: 136 ms total · 21 ms rtt`: the audio in the buffer plus what the
+  browser adds on its own, then the round trip to the plug-in. the rtt shows on
+  both paths, and the total alone until the first answer arrives. send the line
   with a report if the sound drops out.
 - a small line: `stutter: 0 · buffer: 60 ms`.
 - a meter: peak left and right, and short-term loudness in lufs. the peak

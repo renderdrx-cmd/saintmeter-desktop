@@ -367,7 +367,7 @@
         <div class="idtext">
           <h1>saintphonecheck</h1>
           <p class="pline">hear the mix from the daw on your phone, over your own wifi</p>
-          <p class="meta">version 0.5.0 &middot; 13 dec 2026</p>
+          <p class="meta">version 0.5.2 &middot; 13 dec 2026</p>
         </div>
       </div>
       <div class="act">
@@ -404,7 +404,7 @@
       <ol class="features">
         <li><span class="fnum">01</span><div><h3>the mix on your phone</h3><p>a vst3 on any stereo track sends the stereo mix to a page in the phone&#x27;s browser. no app, no account, and nothing leaves your network.</p></div></li>
         <li><span class="fnum">02</span><div><h3>lossless by default, opus when the wifi is weak</h3><p>48 khz stereo f32 over plain http, about 3 mbit/s on a lan. opus at 48 khz, 320 kbps, is the fallback. 44.1, 48 and 96 khz hosts arrive as 48 khz.</p></div></li>
-        <li><span class="fnum">03</span><div><h3>a jitter buffer, and one line that shows it</h3><p>it starts at 60 ms and moves by itself up to 400 ms when the line is weak. in the test setup the delay is about 90 to 150 ms.</p></div></li>
+        <li><span class="fnum">03</span><div><h3>a jitter buffer, and one line that shows it</h3><p>the buffer sits at 60 ms on a good line and grows by itself, up to 400 ms, only when the wifi gets bad. the page shows the real total delay and the round-trip time. in the test setup the delay is about 90 to 150 ms.</p></div></li>
         <li><span class="fnum">04</span><div><h3>a meter and a mono button on the phone</h3><p>peak left and right, short-term loudness in lufs, and mono that sums the two channels without a gap.</p></div></li>
         <li><span class="fnum">05</span><div><h3>more than one phone at once</h3><p>every phone has its own buffer, so a new scan does not push out a phone that is already playing. the editor counts them.</p></div></li>
         <li><span class="fnum">06</span><div><h3>reconnect without a new scan</h3><p>after a screen off or a wifi blip the page shows reconnecting and goes back to playing by itself. the token stays in its url.</p></div></li>
@@ -414,12 +414,12 @@
     <section id="readme" class="sect readme">
       <p class="label">readme</p>
 <p>a free vst3 plug-in for windows that sends the stereo mix of your daw to your phone, over your own wifi. you load it on a track, the editor shows a qr code, you scan it once, and the mix plays in the phone's browser. no account, no cloud, nothing leaves your network.</p>
-<p>in the test setup the delay is about 90 to 150 ms. the buffer moves by itself between 60 and 400 ms, so the stream stays steady on a weak wi-fi. your own number depends on your network. the phone page shows it.</p>
+<p>in the test setup the delay is about 90 to 150 ms. the buffer sits at 60 ms on a good line and grows by itself, up to 400 ms, when the wi-fi gets bad. your own number depends on your network. the phone page shows the real total delay and the round-trip time.</p>
 <p>site: <a href="https://saintmarzi-repos.freebuff.site/saintphonecheck">https://saintmarzi-repos.freebuff.site/saintphonecheck</a> · repo: <a href="https://github.com/renderdrx-cmd/saintphonecheck">https://github.com/renderdrx-cmd/saintphonecheck</a></p>
 <h2>download</h2>
-<p>version 0.5.0, windows x64.</p>
+<p>version 0.5.2, windows x64.</p>
 <ul>
-<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.0/saintphonecheck-0.5.0-windows-x64.zip">saintphonecheck-0.5.0-windows-x64.zip</a> - the plug-in and its readme. newer builds are on the <a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/latest">releases page</a>.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.2/saintphonecheck-0.5.2-windows-x64.zip">saintphonecheck-0.5.2-windows-x64.zip</a> - the plug-in and its readme. newer builds are on the <a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/latest">releases page</a>.</li>
 </ul>
 <p>works in any daw that loads vst3: fl studio, ableton live, cubase, reaper, studio one, bitwig, and the rest. it is not tied to one daw.</p>
 <h2>install</h2>
@@ -445,12 +445,15 @@
 <li><strong>lossless pcm</strong>, the default: 48 khz stereo f32. the page reads it as a plain http body and plays it behind a jitter buffer. nothing is compressed. on a lan this is about 3 mbit/s.</li>
 <li><strong>opus</strong>, the fallback for weak wifi: 48 khz stereo, 320 kbps, over webrtc with local candidates only. no stun, no turn, no server outside the lan.</li>
 <li>a resampler takes the host rate: 44.1, 48 and 96 khz all arrive as 48 khz on the phone.</li>
-<li>the jitter buffer starts at 60 ms, has that same floor, grows by 10 ms when the queue gets thin, 50 ms more after a repeat, and stops at 400 ms. it shrinks by 5 ms only after 5 s without a growth, so a weak line keeps its buffer. in the test setup this gives a delay of about 90 to 150 ms.</li>
+<li>the jitter buffer sits at 60 ms on a good line and never goes below it. it</li>
+</ul>
+<p>grows only when audio arrives too late: a repeated block raises it at once by 50 ms, up to 400 ms. after 5 s without a repeat it comes back down, so a weak line keeps its buffer and a good line keeps the floor. in the test setup this gives a delay of about 90 to 150 ms.</p>
+<ul>
 <li>if the queue empties, the last block repeats with a short fade and the stutter counter goes up by one. the sound does not stop.</li>
 </ul>
 <h2>the phone page</h2>
 <ul>
-<li><code>latency: 136 ms total</code>: the audio in the buffer plus what the browser adds on its own. on the opus path the same line adds <code>· 2 ms rtt</code>. send the line with a report if the sound drops out.</li>
+<li><code>latency: 136 ms total · 21 ms rtt</code>: the audio in the buffer plus what the browser adds on its own, then the round trip to the plug-in. the rtt shows on both paths, and the total alone until the first answer arrives. send the line with a report if the sound drops out.</li>
 <li>a small line: <code>stutter: 0 · buffer: 60 ms</code>.</li>
 <li>a meter: peak left and right, and short-term loudness in lufs. the peak holds its value until the display reads it, so the number is a true peak. the number is read twice a second and costs the sound clock nothing.</li>
 <li>a <code>mono</code> button. it sums left and right at half each. press it again for stereo. the stream and the buffer do not change, so there is no gap.</li>
@@ -500,7 +503,7 @@
   "use strict";
 
   var REPO = "renderdrx-cmd/saintphonecheck";
-  var FALLBACK = "v0.5.0";
+  var FALLBACK = "v0.5.2";
   var dlMain = document.getElementById("dlMain");
   var dlMore = document.getElementById("dlMore");
   var dlMenu = document.getElementById("dlMenu");

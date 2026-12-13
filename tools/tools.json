@@ -12,7 +12,7 @@
     "readme": "readmes/saintphonecheck.md",
     "created": "2026-12-12",
     "edited": "2026-12-13",
-    "version": "0.4.0",
+    "version": "0.5.2",
     "released": "2026-12-13",
     "shots": [
       {
@@ -34,7 +34,7 @@
       },
       {
         "title": "a jitter buffer, and one line that shows it",
-        "text": "it starts at 150 ms and settles at its 120 ms floor. the page shows stutter: 0 · buffer: 120 ms."
+        "text": "the buffer sits at 60 ms on a good line and grows by itself, up to 400 ms, only when the wifi gets bad. the page shows the real total delay and the round-trip time. in the test setup the delay is about 90 to 150 ms."
       },
       {
         "title": "a meter and a mono button on the phone",
