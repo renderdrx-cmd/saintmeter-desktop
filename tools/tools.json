@@ -9,12 +9,12 @@
       {
         "os": "windows",
         "label": "windows x64",
-        "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-windows-x64.zip"
+        "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.2/saintphonecheck-0.6.2-windows-x64.zip"
       },
       {
         "os": "macos",
         "label": "macos universal",
-        "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-macos.zip"
+        "url": "https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.2/saintphonecheck-0.6.2-macos.zip"
       }
     ],
     "online": false,
@@ -24,7 +24,7 @@
     "readme": "readmes/saintphonecheck.md",
     "created": "2026-12-12",
     "edited": "2026-12-13",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "released": "2026-12-13",
     "shots": [
       {

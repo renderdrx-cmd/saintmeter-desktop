@@ -15,10 +15,10 @@ https://github.com/renderdrx-cmd/saintphonecheck
 
 ## download
 
-version 0.6.1, windows x64 and macos universal.
+version 0.6.2, windows x64 and macos universal.
 
-- [saintphonecheck-0.6.1-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-windows-x64.zip) - the plug-in and its readme.
-- [saintphonecheck-0.6.1-macos.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.1/saintphonecheck-0.6.1-macos.zip) - the same plug-in for mac, apple silicon and intel.
+- [saintphonecheck-0.6.2-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.2/saintphonecheck-0.6.2-windows-x64.zip) - the plug-in and its readme.
+- [saintphonecheck-0.6.2-macos.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.6.2/saintphonecheck-0.6.2-macos.zip) - the same plug-in for mac, apple silicon and intel.
 
 newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
 
