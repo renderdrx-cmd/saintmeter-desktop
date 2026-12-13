@@ -5,14 +5,18 @@ phone, over your own wifi. you load it on a track, the editor shows a qr code,
 you scan it once, and the mix plays in the phone's browser. no account, no
 cloud, nothing leaves your network.
 
+in the test setup the delay is about 90 to 150 ms. the buffer moves by itself
+between 60 and 400 ms, so the stream stays steady on a weak wi-fi. your own
+number depends on your network. the phone page shows it.
+
 site: https://saintmarzi-repos.freebuff.site/saintphonecheck · repo:
 https://github.com/renderdrx-cmd/saintphonecheck
 
 ## download
 
-version 0.4.0, windows x64.
+version 0.5.0, windows x64.
 
-- [saintphonecheck-0.4.0-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.4.0/saintphonecheck-0.4.0-windows-x64.zip) - the plug-in and its readme. newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
+- [saintphonecheck-0.5.0-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.0/saintphonecheck-0.5.0-windows-x64.zip) - the plug-in and its readme. newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
 
 works in any daw that loads vst3: fl studio, ableton live, cubase, reaper,
 studio one, bitwig, and the rest. it is not tied to one daw.
@@ -55,17 +59,22 @@ side of the iphone, then raise the volume.
   with local candidates only. no stun, no turn, no server outside the lan.
 - a resampler takes the host rate: 44.1, 48 and 96 khz all arrive as 48 khz on
   the phone.
-- the jitter buffer starts at 150 ms, has a 120 ms floor, grows by 10 ms when
-  the queue gets thin and shrinks by 5 ms a second when it does not. if the
-  queue empties, the last block repeats with a short fade and the stutter
-  counter goes up by one. the sound does not stop.
+- the jitter buffer starts at 60 ms, has that same floor, grows by 10 ms when
+  the queue gets thin, 50 ms more after a repeat, and stops at 400 ms. it
+  shrinks by 5 ms only after 5 s without a growth, so a weak line keeps its
+  buffer. in the test setup this gives a delay of about 90 to 150 ms.
+- if the queue empties, the last block repeats with a short fade and the
+  stutter counter goes up by one. the sound does not stop.
 
 ## the phone page
 
-- a small line: `stutter: 0 · buffer: 120 ms`. send that number with a report
-  if the sound drops out.
-- a meter: peak left and right, and short-term loudness in lufs. the number is
-  read twice a second and costs the sound clock nothing.
+- `latency: 136 ms total`: the audio in the buffer plus what the browser adds
+  on its own. on the opus path the same line adds `· 2 ms rtt`. send the line
+  with a report if the sound drops out.
+- a small line: `stutter: 0 · buffer: 60 ms`.
+- a meter: peak left and right, and short-term loudness in lufs. the peak
+  holds its value until the display reads it, so the number is a true peak.
+  the number is read twice a second and costs the sound clock nothing.
 - a `mono` button. it sums left and right at half each. press it again for
   stereo. the stream and the buffer do not change, so there is no gap.
 - more than one phone at the same time. a new phone does not push out a phone
@@ -94,8 +103,7 @@ side of the iphone, then raise the volume.
 
 ## license
 
-mit. free to use, change and share. the license is declared in `Cargo.toml`;
-the repo has no `LICENSE` file yet.
+mit, 2026. free to use, change and share. the repo has a `LICENSE` file.
 
 ## feedback
 
