@@ -367,7 +367,7 @@
         <div class="idtext">
           <h1>saintphonecheck</h1>
           <p class="pline">hear the mix from the daw on your phone, over your own wifi</p>
-          <p class="meta">version 0.5.2 &middot; 13 dec 2026</p>
+          <p class="meta">version 0.5.3 &middot; 13 dec 2026</p>
         </div>
       </div>
       <div class="act">
@@ -417,9 +417,9 @@
 <p>in the test setup the delay is about 90 to 150 ms. the buffer sits at 60 ms on a good line and grows by itself, up to 400 ms, when the wi-fi gets bad. your own number depends on your network. the phone page shows the real total delay and the round-trip time.</p>
 <p>site: <a href="https://saintmarzi-repos.freebuff.site/saintphonecheck">https://saintmarzi-repos.freebuff.site/saintphonecheck</a> · repo: <a href="https://github.com/renderdrx-cmd/saintphonecheck">https://github.com/renderdrx-cmd/saintphonecheck</a></p>
 <h2>download</h2>
-<p>version 0.5.2, windows x64.</p>
+<p>version 0.5.3, windows x64.</p>
 <ul>
-<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.2/saintphonecheck-0.5.2-windows-x64.zip">saintphonecheck-0.5.2-windows-x64.zip</a> - the plug-in and its readme. newer builds are on the <a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/latest">releases page</a>.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.3/saintphonecheck-0.5.3-windows-x64.zip">saintphonecheck-0.5.3-windows-x64.zip</a> - the plug-in and its readme. newer builds are on the <a href="https://github.com/renderdrx-cmd/saintphonecheck/releases/latest">releases page</a>.</li>
 </ul>
 <p>works in any daw that loads vst3: fl studio, ableton live, cubase, reaper, studio one, bitwig, and the rest. it is not tied to one daw.</p>
 <h2>install</h2>
@@ -438,6 +438,7 @@
 <li>the local server starts when the editor opens, and stops when the plug-in is removed.</li>
 <li>the editor shows the qr code, the phone address as text, and how many phones are playing (<code>2 phones connected</code>).</li>
 <li>the phone page is served by the plug-in itself. it needs no app and no account.</li>
+<li>the audio needs the code from the qr. the address carries a short code at the end (<code>?s=…</code>), and a device that opens the address without it sees the page and hears nothing. a sample rate change in the daw mid-session now follows, so the phone keeps playing at the right speed.</li>
 <li>nothing leaves your network. the plug-in makes no request outside it.</li>
 </ul>
 <h2>the two paths to the phone</h2>
@@ -503,7 +504,7 @@
   "use strict";
 
   var REPO = "renderdrx-cmd/saintphonecheck";
-  var FALLBACK = "v0.5.2";
+  var FALLBACK = "v0.5.3";
   var dlMain = document.getElementById("dlMain");
   var dlMore = document.getElementById("dlMore");
   var dlMenu = document.getElementById("dlMenu");

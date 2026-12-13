@@ -15,9 +15,9 @@ https://github.com/renderdrx-cmd/saintphonecheck
 
 ## download
 
-version 0.5.2, windows x64.
+version 0.5.3, windows x64.
 
-- [saintphonecheck-0.5.2-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.2/saintphonecheck-0.5.2-windows-x64.zip) - the plug-in and its readme. newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
+- [saintphonecheck-0.5.3-windows-x64.zip](https://github.com/renderdrx-cmd/saintphonecheck/releases/download/v0.5.3/saintphonecheck-0.5.3-windows-x64.zip) - the plug-in and its readme. newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintphonecheck/releases/latest).
 
 works in any daw that loads vst3: fl studio, ableton live, cubase, reaper,
 studio one, bitwig, and the rest. it is not tied to one daw.
@@ -49,6 +49,10 @@ side of the iphone, then raise the volume.
   are playing (`2 phones connected`).
 - the phone page is served by the plug-in itself. it needs no app and no
   account.
+- the audio needs the code from the qr. the address carries a short code at
+  the end (`?s=…`), and a device that opens the address without it sees the
+  page and hears nothing. a sample rate change in the daw mid-session now
+  follows, so the phone keeps playing at the right speed.
 - nothing leaves your network. the plug-in makes no request outside it.
 
 ## the two paths to the phone
