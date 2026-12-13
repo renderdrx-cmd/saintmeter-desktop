@@ -1,9 +1,3 @@
-<div id="dlBackdrop" class="dlbackdrop hide"></div>
-<div id="dlNote" class="dlmodal hide" role="dialog" aria-describedby="dlNoteText">
-  <p id="dlNoteText"></p>
-  <button class="dlclose" id="dlNoteClose" type="button">close</button>
-</div>
-
 <script>
 // a tool with a download and no online version: the button points at the file
 // in the newest release, the arrow lists every file. the same buttons as the
@@ -16,14 +10,9 @@
   var dlMain = document.getElementById("dlMain");
   var dlMore = document.getElementById("dlMore");
   var dlMenu = document.getElementById("dlMenu");
-  var dlNote = document.getElementById("dlNote");
-  var dlNoteText = document.getElementById("dlNoteText");
-  var dlNoteClose = document.getElementById("dlNoteClose");
-  var dlBackdrop = document.getElementById("dlBackdrop");
-  var postEl = document.getElementById("post");
   if (!dlMain || !dlMore || !dlMenu) return;
 
-  // label, file suffix, note kind. one list makes every entry.
+  // label, file suffix, kind. one list makes every entry.
   var MENU = [
     ["dlWinZip", "windows x64 zip", "windows-x64.zip", "win"]
   ];
@@ -47,6 +36,12 @@
     dlMain.href = LINKS[MENU[0][0]].href;
   }
 
+  // a small window can follow the click. it is its own block at the end of
+  // the page, and only a tool that asks for it has that block.
+  function after(kind){
+    if (typeof window.dlAfter === "function") window.dlAfter(kind);
+  }
+
   function build(){
     for (var i = 0; i < MENU.length; i++) {
       (function(item){
@@ -55,7 +50,7 @@
         a.id = item[0];
         a.textContent = item[1];
         a.href = "#";
-        a.addEventListener("click", function(){ closeMenu(); openNote(item[3]); });
+        a.addEventListener("click", function(){ closeMenu(); after(item[3]); });
         LINKS[item[0]] = a;
         dlMenu.appendChild(a);
       })(MENU[i]);
@@ -83,35 +78,11 @@
     dlMore.setAttribute("aria-expanded", "false");
   }
 
-  var NOTE_WIN = "this build is not signed. windows may warn about an unknown publisher. choose more info and then run anyway.";
-
-  function noteOpen(){ return !dlNote.classList.contains("hide"); }
-  function openNote(){
-    if (!dlNote) return;
-    dlNoteText.textContent = NOTE_WIN;
-    document.documentElement.classList.add("modal-open");
-    if (postEl) postEl.inert = true;
-    if (dlBackdrop) dlBackdrop.classList.remove("hide");
-    dlNote.classList.remove("hide");
-    if (dlNoteClose) dlNoteClose.focus();
-  }
-  function closeNote(){
-    if (!noteOpen()) return;
-    var inside = dlNote.contains(document.activeElement);
-    dlNote.classList.add("hide");
-    if (dlBackdrop) dlBackdrop.classList.add("hide");
-    document.documentElement.classList.remove("modal-open");
-    if (postEl) postEl.inert = false;
-    if (inside) dlMore.focus();
-  }
-
   dlMore.addEventListener("click", function(){ if (menuOpen()) closeMenu(); else openMenu(); });
-  dlMain.addEventListener("click", function(){ openNote(); });
-  if (dlNoteClose) dlNoteClose.addEventListener("click", closeNote);
+  dlMain.addEventListener("click", function(){ after("win"); });
   document.addEventListener("click", function(e){
     var t = e.target;
     var inDownload = !!(t && t.closest && t.closest(".dlwrap"));
-    if (noteOpen() && !inDownload && !(t && t.closest && t.closest("#dlNote"))) closeNote();
     if (!menuOpen() || inDownload) return;
     closeMenu();
   });
@@ -120,3 +91,4 @@
   load();
 })();
 </script>
+@NOTE@

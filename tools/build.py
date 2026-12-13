@@ -620,6 +620,10 @@ def build():
     # a tool with a download and no online version gets the small download
     # script: the same buttons, without the meter behind them.
     plain = (ROOT / "tools" / "download.html").read_text(encoding="utf-8")
+    # the note about an unsigned build is a per tool choice: tools.json asks for
+    # it with "unsignedNote": true. no key, no note.
+    note_css = (ROOT / "tools" / "note.css").read_text(encoding="utf-8")
+    note_html = (ROOT / "tools" / "note.html").read_text(encoding="utf-8")
 
     # the hub
     rows = []
@@ -645,12 +649,15 @@ def build():
     for tool in tools:
         readme = (ROOT / tool["readme"]).read_text(encoding="utf-8")
         repo = tool.get("repo") or ""
+        unsigned_note = bool(tool.get("unsignedNote"))
+        tool_css = css + ("\n" + note_css if unsigned_note else "")
         if tool.get("online"):
             download_block, script = DOWNLOAD, meter
         elif tool.get("download"):
             download_block = fill(DOWNLOAD_PLAIN, REPO=tool.get("repo") or "")
             script = fill(plain, REPO=tool.get("repo") or "",
-                          NAME=tool["name"], VERSION=tool.get("version") or "")
+                          NAME=tool["name"], VERSION=tool.get("version") or "",
+                          NOTE=note_html if unsigned_note else "")
         else:
             download_block, script = "", ""
         body = fill(TOOL,
@@ -670,7 +677,7 @@ def build():
         pages.append((tool, page(
             "%s — %s" % (tool["name"], tool["line"]),
             "%s: %s. readme, github and download." % (tool["name"], tool["line"]),
-            SITE + "/%s" % tool["slug"], css, body)))
+            SITE + "/%s" % tool["slug"], tool_css, body)))
 
     (ROOT / "index.html").write_text(hub, encoding="utf-8")
     (ROOT / "public" / "index.html").write_text(hub, encoding="utf-8")

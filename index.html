@@ -288,26 +288,6 @@
   }
   .dlitem:hover{color:var(--fg)}
 
-  /* the unsigned note: a small window in the middle, only after a download starts */
-  .dlmodal{
-    position:fixed;z-index:70;left:50%;top:calc(50% + 26px);transform:translate(-50%,-50%);
-    width:calc(100% - 44px);max-width:320px;
-    background:var(--bg);border:1px solid var(--line);border-radius:2px;
-    padding:15px 17px 13px;text-align:left;
-  }
-  .dlmodal.hide{display:none}
-  .dlbackdrop{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.72)}
-  html.modal-open,html.modal-open body{overflow:hidden}
-  .dlbackdrop.hide{display:none}
-  .dlmodal p{font-size:11px;line-height:1.7;letter-spacing:.02em;color:var(--muted)}
-  .dlclose{
-    margin-top:12px;
-    background:transparent;border:1px solid var(--line);border-radius:2px;
-    color:var(--muted);font-family:inherit;font-size:10px;letter-spacing:.06em;
-    padding:4px 10px;cursor:pointer;transition:color .15s,border-color .15s;
-  }
-  .dlclose:hover{color:var(--fg);border-color:var(--muted)}
-
   /* the quiet line at the bottom of every page */
   .foot{
     display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
@@ -349,7 +329,6 @@
     .fnum,.foot{color:var(--muted)}
     .foot a{color:var(--muted)}
     .foot .sep{color:var(--line)}
-    .dlbackdrop{background:rgba(0,0,0,.35)}
   }
 
 </style>

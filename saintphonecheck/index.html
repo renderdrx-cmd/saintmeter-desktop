@@ -288,26 +288,6 @@
   }
   .dlitem:hover{color:var(--fg)}
 
-  /* the unsigned note: a small window in the middle, only after a download starts */
-  .dlmodal{
-    position:fixed;z-index:70;left:50%;top:calc(50% + 26px);transform:translate(-50%,-50%);
-    width:calc(100% - 44px);max-width:320px;
-    background:var(--bg);border:1px solid var(--line);border-radius:2px;
-    padding:15px 17px 13px;text-align:left;
-  }
-  .dlmodal.hide{display:none}
-  .dlbackdrop{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.72)}
-  html.modal-open,html.modal-open body{overflow:hidden}
-  .dlbackdrop.hide{display:none}
-  .dlmodal p{font-size:11px;line-height:1.7;letter-spacing:.02em;color:var(--muted)}
-  .dlclose{
-    margin-top:12px;
-    background:transparent;border:1px solid var(--line);border-radius:2px;
-    color:var(--muted);font-family:inherit;font-size:10px;letter-spacing:.06em;
-    padding:4px 10px;cursor:pointer;transition:color .15s,border-color .15s;
-  }
-  .dlclose:hover{color:var(--fg);border-color:var(--muted)}
-
   /* the quiet line at the bottom of every page */
   .foot{
     display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
@@ -349,7 +329,6 @@
     .fnum,.foot{color:var(--muted)}
     .foot a{color:var(--muted)}
     .foot .sep{color:var(--line)}
-    .dlbackdrop{background:rgba(0,0,0,.35)}
   }
 
 </style>
@@ -468,7 +447,6 @@
 </ul>
 <h2>known limits</h2>
 <ul>
-<li>the build is not code signed. windows may show a warning about an unknown publisher on the first start: choose <em>more info</em>, then <em>run anyway</em>.</li>
 <li>it was tested in a harness, not on a real phone over a real wi-fi. the numbers in the repo come from chromium on one computer, with a test tone in place of the daw. a real daw, a real iphone or android, and a real firewall prompt still have to be tried on a windows machine.</li>
 <li>the iphone needs one tap on the page to start, because ios blocks sound until the user touches the screen. after that it is not asked again.</li>
 </ul>
@@ -489,12 +467,6 @@
 
   </div>
 </div>
-<div id="dlBackdrop" class="dlbackdrop hide"></div>
-<div id="dlNote" class="dlmodal hide" role="dialog" aria-describedby="dlNoteText">
-  <p id="dlNoteText"></p>
-  <button class="dlclose" id="dlNoteClose" type="button">close</button>
-</div>
-
 <script>
 // a tool with a download and no online version: the button points at the file
 // in the newest release, the arrow lists every file. the same buttons as the
@@ -507,14 +479,9 @@
   var dlMain = document.getElementById("dlMain");
   var dlMore = document.getElementById("dlMore");
   var dlMenu = document.getElementById("dlMenu");
-  var dlNote = document.getElementById("dlNote");
-  var dlNoteText = document.getElementById("dlNoteText");
-  var dlNoteClose = document.getElementById("dlNoteClose");
-  var dlBackdrop = document.getElementById("dlBackdrop");
-  var postEl = document.getElementById("post");
   if (!dlMain || !dlMore || !dlMenu) return;
 
-  // label, file suffix, note kind. one list makes every entry.
+  // label, file suffix, kind. one list makes every entry.
   var MENU = [
     ["dlWinZip", "windows x64 zip", "windows-x64.zip", "win"]
   ];
@@ -538,6 +505,12 @@
     dlMain.href = LINKS[MENU[0][0]].href;
   }
 
+  // a small window can follow the click. it is its own block at the end of
+  // the page, and only a tool that asks for it has that block.
+  function after(kind){
+    if (typeof window.dlAfter === "function") window.dlAfter(kind);
+  }
+
   function build(){
     for (var i = 0; i < MENU.length; i++) {
       (function(item){
@@ -546,7 +519,7 @@
         a.id = item[0];
         a.textContent = item[1];
         a.href = "#";
-        a.addEventListener("click", function(){ closeMenu(); openNote(item[3]); });
+        a.addEventListener("click", function(){ closeMenu(); after(item[3]); });
         LINKS[item[0]] = a;
         dlMenu.appendChild(a);
       })(MENU[i]);
@@ -574,35 +547,11 @@
     dlMore.setAttribute("aria-expanded", "false");
   }
 
-  var NOTE_WIN = "this build is not signed. windows may warn about an unknown publisher. choose more info and then run anyway.";
-
-  function noteOpen(){ return !dlNote.classList.contains("hide"); }
-  function openNote(){
-    if (!dlNote) return;
-    dlNoteText.textContent = NOTE_WIN;
-    document.documentElement.classList.add("modal-open");
-    if (postEl) postEl.inert = true;
-    if (dlBackdrop) dlBackdrop.classList.remove("hide");
-    dlNote.classList.remove("hide");
-    if (dlNoteClose) dlNoteClose.focus();
-  }
-  function closeNote(){
-    if (!noteOpen()) return;
-    var inside = dlNote.contains(document.activeElement);
-    dlNote.classList.add("hide");
-    if (dlBackdrop) dlBackdrop.classList.add("hide");
-    document.documentElement.classList.remove("modal-open");
-    if (postEl) postEl.inert = false;
-    if (inside) dlMore.focus();
-  }
-
   dlMore.addEventListener("click", function(){ if (menuOpen()) closeMenu(); else openMenu(); });
-  dlMain.addEventListener("click", function(){ openNote(); });
-  if (dlNoteClose) dlNoteClose.addEventListener("click", closeNote);
+  dlMain.addEventListener("click", function(){ after("win"); });
   document.addEventListener("click", function(e){
     var t = e.target;
     var inDownload = !!(t && t.closest && t.closest(".dlwrap"));
-    if (noteOpen() && !inDownload && !(t && t.closest && t.closest("#dlNote"))) closeNote();
     if (!menuOpen() || inDownload) return;
     closeMenu();
   });
@@ -611,6 +560,7 @@
   load();
 })();
 </script>
+
 
 <script>
 (function(){

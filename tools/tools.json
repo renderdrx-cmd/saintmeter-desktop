@@ -57,6 +57,7 @@
     "repo": "renderdrx-cmd/saintmeter-native",
     "download": true,
     "online": true,
+    "unsignedNote": true,
     "preview": "img/saintmeter.webp",
     "icon": "img/saintmeter-icon.webp",
     "readme": "readmes/saintmeter.md",

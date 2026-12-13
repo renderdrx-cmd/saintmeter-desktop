@@ -99,8 +99,6 @@ gives a delay of about 90 to 150 ms.
 
 ## known limits
 
-- the build is not code signed. windows may show a warning about an unknown
-  publisher on the first start: choose *more info*, then *run anyway*.
 - it was tested in a harness, not on a real phone over a real wi-fi. the
   numbers in the repo come from chromium on one computer, with a test tone in
   place of the daw. a real daw, a real iphone or android, and a real firewall
