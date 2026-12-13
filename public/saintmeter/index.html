@@ -1045,6 +1045,27 @@ tools/make_icons.py  draws the app icon, the ico and the 1024 png for mac</code>
       return byName(suffix);
     };
     for (var i = 0; i < MENU.length; i++) LINKS[MENU[i][0]].href = pick(MENU[i][2]);
+
+    // a linux build is used only when the release really holds one. no name
+    // is invented, so no button leads to a file that does not exist.
+    var linux = null;
+    if (assets) for (var j = 0; j < assets.length; j++) {
+      var nm = (assets[j] && assets[j].name) || "";
+      if (/linux/i.test(nm) && /\.(tar\.gz|tar\.xz|appimage|zip|deb)$/i.test(nm)) { linux = assets[j]; break; }
+    }
+    if (linux) {
+      if (!LINKS.dlLinux) {
+        var item = document.createElement("a");
+        item.className = "dlitem";
+        item.id = "dlLinux";
+        item.addEventListener("click", function(){ closeMenu(); afterDownload("linux"); });
+        LINKS.dlLinux = item;
+      }
+      var arch = (/(x64|x86_64|amd64|arm64|aarch64)/i.exec(linux.name) || ["build"])[0].toLowerCase();
+      LINKS.dlLinux.textContent = "linux " + arch.replace("amd64", "x64").replace("x86_64", "x64").replace("aarch64", "arm64");
+      LINKS.dlLinux.href = linux.browser_download_url;
+      orderMenu();
+    }
     setMain();
   }
 
@@ -1062,10 +1083,36 @@ tools/make_icons.py  draws the app icon, the ico and the 1024 png for mac</code>
   // most macs today are apple silicon. chromium can tell the real cpu, safari cannot.
   var MAC_ARCH = "arm64";
 
-  function detectMachine(){
-    var os = (webEnv().os || "").toLowerCase();
-    if (os === "windows") return "windows";
-    if (os === "macos" || os === "ios") return MAC_ARCH === "x64" ? "macX64" : "macArm";
+  // which system is this. the browser's own signal first, then the user agent,
+  // and a phone or a tablet is its own case: it gets no desktop file.
+  function detectOS(){
+    var ua = navigator.userAgent || "";
+    var plat = "";
+    try {
+      var d = navigator.userAgentData;
+      plat = (d && d.platform) || navigator.platform || "";
+    } catch (e) { plat = navigator.platform || ""; }
+    plat = ("" + plat).toLowerCase();
+    var touch = (navigator.maxTouchPoints || 0) > 1;
+
+    // a phone or a tablet first: android, iphone, and an ipad, which calls
+    // itself a mac but has a touch screen
+    if (/android|iphone|ipod|ipad/.test(plat) || /android|iphone|ipod|ipad/.test(ua) ||
+        (touch && /^mac/.test(plat))) return "mobile";
+
+    // the browser's own signal
+    if (/^win/.test(plat)) return "windows";
+    if (/^mac/.test(plat)) return "macos";
+    if (/^android/.test(plat)) return "mobile";
+    if (/^linux|^x11/.test(plat)) return "linux";
+    if (/^chrome os|^cros/.test(plat)) return "";
+
+    // then the user agent
+    if (/windows|win32|win64/i.test(ua)) return "windows";
+    if (/iphone|ipad|ipod|android/i.test(ua)) return "mobile";
+    if (/mac os x|macintosh/i.test(ua)) return "macos";
+    if (/cros/i.test(ua)) return "";   // a chromebook installs neither build
+    if (/linux|x11/i.test(ua)) return "linux";
     return "";
   }
 
@@ -1081,16 +1128,34 @@ tools/make_icons.py  draws the app icon, the ico and the 1024 png for mac</code>
     }).catch(function(){});
   }
 
+  // the list of every file: what a system we cannot name gets, and what a
+  // linux gets when the release holds no linux build.
+  function releaseList(){
+    return "https://github.com/" + NATIVE_REPO + "/releases/latest";
+  }
+
   // the wide part: one click, the file for this machine
   function setMain(){
-    var m = detectMachine();
-    if (m === "macArm" || m === "macX64") {
-      dlMain.textContent = "download for mac";
-      dlMain.href = m === "macArm" ? LINKS.dlMacArm.href : LINKS.dlMacX64.href;
-    } else {
+    var os = detectOS();
+    if (os === "windows") {
       dlMain.textContent = "download for windows";
       dlMain.href = LINKS.dlWin.href;
+      return;
     }
+    if (os === "macos") {
+      dlMain.textContent = "download for mac";
+      dlMain.href = MAC_ARCH === "x64" ? LINKS.dlMacX64.href : LINKS.dlMacArm.href;
+      return;
+    }
+    if (os === "linux" && LINKS.dlLinux && LINKS.dlLinux.href && LINKS.dlLinux.href !== "#") {
+      dlMain.textContent = "download for linux";
+      dlMain.href = LINKS.dlLinux.href;
+      return;
+    }
+    // a phone, a linux without a build, or a system we cannot name: no guess,
+    // the page with every file, so the visitor picks the right one.
+    dlMain.textContent = "download";
+    dlMain.href = releaseList();
   }
 
   // build the six entries once, from the one list above. no other source makes entries.
@@ -1114,14 +1179,16 @@ tools/make_icons.py  draws the app icon, the ico and the 1024 png for mac</code>
   // the platform you are on comes first, with its zip under it.
   // when the platform cannot be told, windows stays first.
   function orderMenu(){
-    var m = detectMachine();
+    var os = detectOS();
     var win = ["dlWin", "dlWinZip"];
     var arm = ["dlMacArm", "dlMacArmZip"];
     var x64 = ["dlMacX64", "dlMacX64Zip"];
-    var order = m === "macArm" ? arm.concat(x64, win)
-      : m === "macX64" ? x64.concat(arm, win)
+    // every list ends with the windows files: the loop below only moves an item
+    // to the end, so a group that is left out keeps the others in front of it.
+    var order = os === "macos" ? (MAC_ARCH === "x64" ? x64.concat(arm, win) : arm.concat(x64, win))
       : win.concat(arm, x64);
     for (var i = 0; i < order.length; i++) dlMenu.appendChild(LINKS[order[i]]);
+    if (LINKS.dlLinux) dlMenu.appendChild(LINKS.dlLinux);
   }
 
   function menuOpen(){ return !dlMenu.classList.contains("hide"); }
@@ -1156,11 +1223,12 @@ tools/make_icons.py  draws the app icon, the ico and the 1024 png for mac</code>
 
   var NOTE_WIN = "this build is not signed. windows may warn about an unknown publisher. choose more info and then run anyway.";
   var NOTE_MAC = "this build is not signed. open the app with a right click and choose open. or use open anyway in settings.";
+  var NOTE_LINUX = "this build is not signed. unpack it, then start the app from the folder.";
 
   function noteOpen(){ return !dlNote.classList.contains("hide"); }
 
   function openNote(kind){
-    dlNoteText.textContent = kind === "mac" ? NOTE_MAC : NOTE_WIN;
+    dlNoteText.textContent = kind === "mac" ? NOTE_MAC : (kind === "linux" ? NOTE_LINUX : NOTE_WIN);
     // the page behind gets dark and stops taking clicks or keys
     document.documentElement.classList.add("modal-open");
     postEl.inert = true;
@@ -1188,8 +1256,10 @@ tools/make_icons.py  draws the app icon, the ico and the 1024 png for mac</code>
   }
 
   dlMain.addEventListener("click", function(){
-    var m = detectMachine();
-    afterDownload(m === "macArm" || m === "macX64" ? "mac" : "win");
+    // the list is not a file: it needs no note about an unsigned build
+    if (dlMain.href === releaseList()) return;
+    var os = detectOS();
+    afterDownload(os === "macos" ? "mac" : os === "linux" ? "linux" : "win");
   });
   dlNoteClose.addEventListener("click", closeNote);
 
