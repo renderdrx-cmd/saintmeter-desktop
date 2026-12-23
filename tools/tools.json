@@ -134,5 +134,70 @@
       }
     ],
     "preview_light": "img/saintmeter-light.webp"
+  },
+  {
+    "slug": "saintclip",
+    "name": "saintclip",
+    "line": "free clipping tool for windows",
+    "repo": "renderdrx-cmd/saintclip",
+    "download": true,
+    "downloads": [
+      {
+        "os": "windows",
+        "label": "windows installer",
+        "url": "https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.1/saintclip-0.1.1-setup.exe"
+      }
+    ],
+    "online": false,
+    "preview": "img/saintclip.webp",
+    "icon": "img/saintclip-icon.webp",
+    "readme": "readmes/saintclip.md",
+    "created": "2026-12-19",
+    "edited": "2026-12-23",
+    "version": "0.1.1",
+    "released": "2026-12-23",
+    "shots": [
+      {
+        "src": "img/sc-1.webp",
+        "thumb": "img/sc-thumb-1.webp",
+        "alt": "the saintclip window: the recorder panel with the save clip button, and the clip library",
+        "src_light": "img/sc-1-light.webp",
+        "thumb_light": "img/sc-thumb-1-light.webp"
+      },
+      {
+        "src": "img/sc-2.webp",
+        "thumb": "img/sc-thumb-2.webp",
+        "alt": "settings, recording audio: separate audio tracks, audio extras and voice clipping",
+        "src_light": "img/sc-2-light.webp",
+        "thumb_light": "img/sc-thumb-2-light.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "the last seconds, saved with a hotkey",
+        "text": "f9 saves the last 30 seconds as an mp4 and f10 saves 60. the encoded packets wait in ram, up to 256 mb by default, and saving writes them straight into an mp4 without a re-encode. a long recording is stored as one card in the library."
+      },
+      {
+        "title": "intel quick sync, nvidia nvenc and amd amf",
+        "text": "hardware encoding through media foundation, with software h.264 as the fallback. quality, balanced, potato and custom profiles. up to 4k and 144 fps: options the encoder or monitor cannot do are greyed out with a reason."
+      },
+      {
+        "title": "game and microphone as two tracks",
+        "text": "separate audio tracks put the game sound and the microphone in one mp4 as two aac tracks, with a track switch in the player. mono, push to talk and microphone noise suppression are there too."
+      },
+      {
+        "title": "editor, overlays and voice clips",
+        "text": "trim without a re-encode when the start is on a keyframe, slow motion, text and stickers. a webcam and a keyboard/mouse overlay are drawn into the video. say \"clip that\" to start a clip, offline and off by default."
+      },
+      {
+        "title": "per-game folders, albums and import",
+        "text": "clips go into a folder for the game, the game name becomes a tag, and chess.com gets its own tag. albums, tags, multi select, watched folders, \"save clips to\", and import of other clip folders, medal too."
+      },
+      {
+        "title": "games, windows and honest network use",
+        "text": "games, windows and exclusive fullscreen are captured, and a black capture gives a clear message instead of a black clip. discord rich presence uses the local discord pipe only. no upload and no account: the only network use is the optional update check and installer download from github releases."
+      }
+    ],
+    "preview_light": "img/saintclip-light.webp"
   }
 ]

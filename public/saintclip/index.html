@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>saintclip — free clipping tool for windows</title>
+<meta name="description" content="saintclip: free clipping tool for windows. readme, github and download.">
+<link rel="canonical" href="https://saintmarzi-repos.freebuff.site/saintclip">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%232c2c2c'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-size='42' font-weight='600' fill='%23fff'%3Es%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="saint marzi">
+<meta property="og:title" content="saintclip — free clipping tool for windows">
+<meta property="og:description" content="saintclip: free clipping tool for windows. readme, github and download.">
+<meta property="og:url" content="https://saintmarzi-repos.freebuff.site/saintclip">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="saintclip — free clipping tool for windows">
+<meta name="twitter:description" content="saintclip: free clipping tool for windows. readme, github and download.">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+<style>
+  :root{
+    --bg:#0e0e0e;
+    --fg:#e9e9e9;
+    --muted:#8a8a8a;
+    --faint:#6f6f6f;
+    --line:#2c2c2c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:13px;line-height:1.75;letter-spacing:.01em;
+    min-height:100vh;min-height:100svh;
+    display:flex;flex-direction:column;
+  }
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
+  .wrap{
+    width:84%;max-width:1560px;margin:0 auto;
+    padding:40px 0 56px;
+    display:flex;flex-direction:column;flex:1 0 auto;
+  }
+
+  /* the top of every page: the name, small and grey, and one quiet line */
+  .top{margin:0 0 26px}
+  .brand{
+    display:inline-block;
+    font-size:11px;font-weight:600;letter-spacing:.22em;
+    color:var(--muted);text-decoration:none;
+    border-bottom:1px solid transparent;padding-bottom:2px;
+  }
+  .brand:hover{color:var(--fg);border-bottom-color:var(--line)}
+  .tagline{margin-top:7px;font-size:12px;letter-spacing:.04em;color:var(--muted)}
+
+  /* the hub: one row per tool, a hairline between them */
+  .sortbar{
+    display:flex;align-items:center;justify-content:flex-end;gap:10px;
+    padding-bottom:12px;border-bottom:1px solid var(--line);
+  }
+  .sortlab{font-size:9px;letter-spacing:.16em;color:var(--muted)}
+  .sel{position:relative;display:inline-flex}
+  select{
+    -webkit-appearance:none;appearance:none;
+    background:var(--bg);border:1px solid var(--line);border-radius:2px;
+    color:var(--fg);font-family:inherit;font-size:11px;
+    padding:4px 24px 4px 8px;cursor:pointer;
+  }
+  select:hover{border-color:var(--muted);color:var(--fg)}
+  .chev{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    font-size:8px;color:var(--muted);pointer-events:none;
+  }
+  .sortbar .caret{
+    position:absolute;right:9px;top:50%;margin-top:-2px;
+    width:0;height:0;pointer-events:none;
+    border-left:3px solid transparent;border-right:3px solid transparent;
+    border-top:4px solid var(--muted);
+  }
+
+  .row{
+    display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;
+    padding:22px 0;
+  }
+  .row + .row{border-top:1px solid var(--line)}
+  .thumb{display:block;color:inherit;border:0}
+  .thumb img{
+    display:block;width:120px;height:75px;object-fit:cover;
+    border:1px solid var(--line);border-radius:2px;background:var(--bg);
+  }
+  .rname{font-size:15px;font-weight:500;letter-spacing:.01em;color:var(--fg)}
+  .rname a{color:inherit;text-decoration:none}
+  .rname a:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+  .rline{margin-top:3px;font-size:12.5px;letter-spacing:.01em;color:var(--muted)}
+  .rdates{margin-top:8px;font-size:10px;letter-spacing:.04em;color:var(--muted)}
+  .rlinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+  .rlinks a{
+    font-size:11px;letter-spacing:.06em;color:var(--muted);
+    text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px;
+  }
+  .rlinks a:hover{color:var(--fg);border-color:var(--muted)}
+
+  /* a tool page: the way back, then one wide panel and the readme */
+  .toprow{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  }
+  .alltools{
+    font-size:12px;line-height:19.25px;letter-spacing:.02em;
+    color:var(--muted);text-decoration:none;
+    border-bottom:1px solid transparent;padding-bottom:2px;
+    transition:color .15s,border-color .15s;
+  }
+  .alltools:hover{color:var(--fg);border-bottom-color:var(--fg)}
+
+  .back{
+    font-size:11px;font-weight:600;letter-spacing:.22em;
+    color:var(--muted);text-decoration:none;
+    display:inline-block;border-bottom:1px solid transparent;padding-bottom:2px;
+  }
+  .back:hover{color:var(--fg);border-bottom-color:var(--line)}
+  .wide{
+    width:84%;max-width:1560px;margin:0 auto;
+    padding:38px 0 56px;
+    display:flex;flex-direction:column;flex:1 0 auto;
+  }
+  #post{display:flex;flex-direction:column;flex:1 0 auto;min-width:0}
+
+  .apphead{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;
+    align-items:start;margin-top:24px;
+  }
+  .ident{display:flex;align-items:flex-start;gap:16px;min-width:0}
+  .appicon{
+    display:block;width:64px;height:64px;flex:0 0 auto;
+    border:1px solid var(--line);border-radius:7px;
+  }
+  .idtext{min-width:0}
+  .idtext h1{
+    font-size:30px;font-weight:500;line-height:1.15;
+    letter-spacing:.01em;color:var(--fg);margin-top:1px;
+  }
+  .idtext .pline{margin-top:6px;font-size:13px;letter-spacing:.01em;color:var(--muted)}
+  .idtext .meta{margin-top:7px;font-size:11px;letter-spacing:.02em;color:var(--muted)}
+
+  .act{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+  .act .actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+  .act .rdates{margin-top:0;text-align:right}
+  .smallrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .sbtn{
+    border:1px solid var(--line);border-radius:2px;
+    padding:4px 10px;line-height:1.4;
+    font-size:12px;letter-spacing:.02em;
+    color:var(--muted);text-decoration:none;
+    transition:color .15s,border-color .15s;
+  }
+  .sbtn:hover{color:var(--fg);border-color:var(--muted)}
+
+  /* the gallery on the left, the features on the right */
+  .detail{
+    display:grid;grid-template-columns:minmax(0,1fr) 270px;
+    gap:40px;align-items:start;margin-top:26px;
+  }
+  .detail.plain{grid-template-columns:minmax(0,1fr)}
+  .gallery{margin:0}
+  .gallery .bigwrap{display:block;line-height:0}
+  .gallery .big{
+    display:block;width:100%;height:auto;
+    aspect-ratio:8/5;object-fit:cover;
+    border:1px solid var(--line);border-radius:2px;background:var(--bg);
+  }
+  .thumbs{display:grid;grid-template-columns:repeat(4,120px);gap:8px;margin-top:10px}
+  .thumbs .thumb{
+    padding:0;border:1px solid var(--line);border-radius:2px;background:var(--bg);
+    line-height:0;overflow:hidden;cursor:pointer;color:inherit;
+    transition:border-color .15s;
+  }
+  .thumbs .thumb picture{display:block;line-height:0}
+  .thumbs .thumb img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+  .thumbs .thumb:hover{border-color:var(--muted)}
+  .thumbs .thumb.is-on{border-color:var(--muted)}
+  .gallery figcaption{margin-top:12px;font-size:11px;letter-spacing:.02em;color:var(--muted)}
+
+  .features{list-style:none;display:flex;flex-direction:column;gap:18px}
+  .features li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+  .fnum{font-size:10px;letter-spacing:.1em;line-height:1.9;color:var(--faint)}
+  .features h3{font-size:12.5px;font-weight:500;letter-spacing:.01em;color:var(--fg)}
+  .features p{margin-top:3px;font-size:11.5px;line-height:1.65;color:var(--muted)}
+
+  section.sect{margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}
+  .label{
+    font-size:9px;font-weight:400;letter-spacing:.16em;
+    color:var(--muted);margin:0 0 14px;
+  }
+
+  /* the readme, rendered from the markdown file at build time */
+  .readme{font-size:13px;line-height:1.75;letter-spacing:.01em;color:var(--fg)}
+  .wide .readme{max-width:660px}
+  .readme h2{
+    font-size:13px;font-weight:600;letter-spacing:.04em;
+    color:var(--fg);margin:26px 0 10px;
+  }
+  .readme h3,.readme h4{
+    font-size:12px;font-weight:500;letter-spacing:.04em;
+    color:var(--fg);margin:22px 0 8px;
+  }
+  .readme h2:first-child,.readme h3:first-child{margin-top:0}
+  .readme p{margin:0 0 12px}
+  .readme ul,.readme ol{margin:0 0 12px;padding-left:18px}
+  .readme li{margin:0 0 5px}
+  .readme a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+  .readme a:hover{color:var(--fg);border-color:var(--muted)}
+  .readme code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;color:var(--fg);
+    background:var(--line);border-radius:2px;padding:1px 4px;
+  }
+  .readme pre{
+    margin:0 0 14px;padding:12px 13px;
+    background:var(--bg);border:1px solid var(--line);border-radius:2px;
+    overflow-x:auto;
+  }
+  .readme pre code{
+    background:none;border:0;padding:0;
+    font-size:11.5px;line-height:1.6;color:var(--fg);
+    white-space:pre;
+  }
+  .readme table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:12px}
+  .readme th,.readme td{
+    text-align:left;vertical-align:top;
+    padding:6px 12px 6px 0;border-bottom:1px solid var(--line);
+  }
+  .readme th{font-size:10px;font-weight:400;letter-spacing:.06em;color:var(--muted)}
+  .readme hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+
+  /* the download button in two parts: the wide label and the arrow */
+  .actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .split{
+    display:inline-flex;align-items:stretch;
+    border:1px solid var(--line);border-radius:2px;
+  }
+  .splitmain{
+    background:transparent;border:0;color:var(--muted);
+    font-family:inherit;font-size:11px;letter-spacing:.06em;
+    padding:7px 12px;cursor:pointer;
+    transition:color .15s;text-decoration:none;
+    display:flex;align-items:center;white-space:nowrap;
+  }
+  .splitarrow{
+    width:26px;padding:0;
+    background:transparent;border:0;border-left:1px solid var(--line);
+    color:var(--muted);font-family:inherit;font-size:8px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:color .15s;
+  }
+  .splitmain:hover,.splitarrow:hover{color:var(--fg)}
+
+  /* use online is plain text. no box, and no ring on focus. */
+  .uselink{
+    background:transparent;border:0;padding:0 0 2px;
+    font-family:inherit;font-size:11px;letter-spacing:.06em;
+    color:var(--muted);text-decoration:underline;
+    text-decoration-color:var(--faint);text-underline-offset:3px;
+    cursor:pointer;transition:color .15s;
+  }
+  .uselink:hover{color:var(--fg);text-decoration-color:var(--muted)}
+  .uselink:focus,.uselink:focus-visible{outline:none}
+
+  :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+  .dlwrap{position:relative;display:inline-flex}
+  .dlmenu{
+    position:absolute;top:100%;left:-1px;margin-top:6px;z-index:40;
+    display:flex;flex-direction:column;min-width:100%;
+    background:var(--bg);border:1px solid var(--line);border-radius:2px;
+    padding:4px 0;
+  }
+  .dlmenu.hide{display:none}
+  /* near the bottom of the page the menu opens upward, so no line is cut off */
+  .dlmenu.up{top:auto;bottom:100%;margin-top:0;margin-bottom:6px}
+  .dlitem{
+    padding:6px 11px;font-size:11px;letter-spacing:.06em;
+    color:var(--muted);text-decoration:none;white-space:nowrap;text-align:left;
+  }
+  .dlitem:hover{color:var(--fg)}
+
+  /* the quiet line at the bottom of every page */
+  .foot{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+    margin-top:auto;padding-top:44px;
+    font-size:10.5px;line-height:1.6;letter-spacing:.02em;color:var(--faint);
+  }
+  .foot a{color:var(--faint);text-decoration:none}
+  .foot a:hover{color:var(--fg)}
+  .foot .sep{color:var(--line)}
+
+  @media (max-width:760px){
+    .wrap,.wide{width:100%;max-width:none;padding-left:22px;padding-right:22px}
+    .apphead{grid-template-columns:minmax(0,1fr);gap:20px}
+    .act{align-items:flex-start}
+    .act .actions{justify-content:flex-start}
+    .act .rdates{text-align:left}
+    .smallrow{justify-content:flex-start}
+    .detail{grid-template-columns:minmax(0,1fr);gap:32px}
+  }
+  @media (max-width:560px){
+    .wrap{padding:34px 18px 46px}
+    .row{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:20px 0}
+    .thumb img{width:96px;height:60px}
+    .wide{padding:26px 18px 46px}
+    .apphead{margin-top:20px}
+    .thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+
+  /* light mode follows the browser or system setting. dark stays the default. */
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f4f2;
+      --fg:#141414;
+      --muted:#5f5f5f;
+      --faint:#8a8a8a;
+      --line:#dcdcda;
+    }
+    /* #8a8a8a is 3.3:1 here, too low for text: quiet text uses the secondary tone */
+    .fnum,.foot{color:var(--muted)}
+    .foot a{color:var(--muted)}
+    .foot .sep{color:var(--line)}
+  }
+
+</style>
+</head>
+<body>
+<div class="wide">
+  <div id="post">
+    <div class="toprow">
+      <a class="alltools" href="/">&#8592; all tools</a>
+      <a class="back" href="https://saintmarzi.freebuff.site">saint marzi</a>
+    </div>
+    <header class="apphead">
+      <div class="ident">
+        <img class="appicon" src="/img/saintclip-icon.webp" width="64" height="64" alt="saintclip icon">
+        <div class="idtext">
+          <h1>saintclip</h1>
+          <p class="pline">free clipping tool for windows</p>
+          <p class="meta">version 0.1.1 &middot; 23 dec 2026</p>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actions">
+          <div class="dlwrap">
+            <div class="split">
+              <a class="splitmain" id="dlMain" href="https://github.com/renderdrx-cmd/saintclip/releases/latest">download for windows</a>
+              <button class="splitarrow" id="dlMore" type="button" aria-expanded="false" aria-controls="dlMenu" aria-label="all downloads"><span aria-hidden="true">&#9662;</span></button>
+            </div>
+            <div class="dlmenu hide" id="dlMenu"></div>
+          </div>
+        </div>
+
+        <div class="smallrow">
+          <a class="sbtn" href="https://github.com/renderdrx-cmd/saintclip">github</a>
+          <a class="sbtn" href="https://github.com/renderdrx-cmd/saintclip/releases">releases</a>
+        </div>
+          <p class="rdates">created 2026-12-19 &middot; last edited 2026-12-23</p>
+      </div>
+    </header>
+
+    <div class="detail">
+      <figure class="gallery">
+        <picture class="bigwrap">
+          <source id="shotLight" media="(prefers-color-scheme: light)" srcset="/img/sc-1-light.webp">
+          <img class="big" id="shot" src="/img/sc-1.webp" width="900" height="563" alt="the saintclip window: the recorder panel with the save clip button, and the clip library">
+        </picture>
+        <div class="thumbs" id="thumbs" role="group" aria-label="pictures">
+          <button class="thumb is-on" type="button" data-src="/img/sc-1.webp" data-src-l="/img/sc-1-light.webp" data-alt="the saintclip window: the recorder panel with the save clip button, and the clip library" aria-label="picture 1"><picture><source media="(prefers-color-scheme: light)" srcset="/img/sc-thumb-1-light.webp"><img src="/img/sc-thumb-1.webp" width="120" height="75" alt=""></picture></button>
+          <button class="thumb" type="button" data-src="/img/sc-2.webp" data-src-l="/img/sc-2-light.webp" data-alt="settings, recording audio: separate audio tracks, audio extras and voice clipping" aria-label="picture 2"><picture><source media="(prefers-color-scheme: light)" srcset="/img/sc-thumb-2-light.webp"><img src="/img/sc-thumb-2.webp" width="120" height="75" alt=""></picture></button>
+        </div>
+        <figcaption>free clipping tool for windows</figcaption>
+      </figure>
+      <ol class="features">
+        <li><span class="fnum">01</span><div><h3>the last seconds, saved with a hotkey</h3><p>f9 saves the last 30 seconds as an mp4 and f10 saves 60. the encoded packets wait in ram, up to 256 mb by default, and saving writes them straight into an mp4 without a re-encode. a long recording is stored as one card in the library.</p></div></li>
+        <li><span class="fnum">02</span><div><h3>intel quick sync, nvidia nvenc and amd amf</h3><p>hardware encoding through media foundation, with software h.264 as the fallback. quality, balanced, potato and custom profiles. up to 4k and 144 fps: options the encoder or monitor cannot do are greyed out with a reason.</p></div></li>
+        <li><span class="fnum">03</span><div><h3>game and microphone as two tracks</h3><p>separate audio tracks put the game sound and the microphone in one mp4 as two aac tracks, with a track switch in the player. mono, push to talk and microphone noise suppression are there too.</p></div></li>
+        <li><span class="fnum">04</span><div><h3>editor, overlays and voice clips</h3><p>trim without a re-encode when the start is on a keyframe, slow motion, text and stickers. a webcam and a keyboard/mouse overlay are drawn into the video. say &quot;clip that&quot; to start a clip, offline and off by default.</p></div></li>
+        <li><span class="fnum">05</span><div><h3>per-game folders, albums and import</h3><p>clips go into a folder for the game, the game name becomes a tag, and chess.com gets its own tag. albums, tags, multi select, watched folders, &quot;save clips to&quot;, and import of other clip folders, medal too.</p></div></li>
+        <li><span class="fnum">06</span><div><h3>games, windows and honest network use</h3><p>games, windows and exclusive fullscreen are captured, and a black capture gives a clear message instead of a black clip. discord rich presence uses the local discord pipe only. no upload and no account: the only network use is the optional update check and installer download from github releases.</p></div></li>
+      </ol>
+    </div>
+
+    <section id="readme" class="sect readme">
+      <p class="label">readme</p>
+<p>a free clipping tool for windows. it keeps the last seconds of the screen and the pc sound in memory, and a hotkey writes them to an mp4. a single exe, no electron, no account, no cloud, no upload and no telemetry. the only network use is the optional update check and the installer download from github releases.</p>
+<p>site: <a href="https://saintmarzi-repos.freebuff.site/saintclip">https://saintmarzi-repos.freebuff.site/saintclip</a> · repo: <a href="https://github.com/renderdrx-cmd/saintclip">https://github.com/renderdrx-cmd/saintclip</a></p>
+<h2>download</h2>
+<p>version 0.1.1, windows x64.</p>
+<ul>
+<li><a href="https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.1/saintclip-0.1.1-setup.exe">saintclip-0.1.1-setup.exe</a> - the installer, 2.6 mb.</li>
+</ul>
+<p>newer builds are on the <a href="https://github.com/renderdrx-cmd/saintclip/releases/latest">releases page</a>.</p>
+<h2>install</h2>
+<ol>
+<li>run the setup exe. it installs for your user only, with no admin rights, into <code>%LOCALAPPDATA%\Programs\saintclip</code>, and adds a start menu entry.</li>
+<li>the installer can start saintclip in the tray when windows starts. the same switch is in settings, general.</li>
+<li>the first start may show a windows smartscreen warning, because the exe is not code signed.</li>
+<li>closing the window hides it to the tray. quit from the tray menu.</li>
+<li>uninstall removes the program, its shortcuts and the autostart entry. the settings in <code>%APPDATA%\saintclip</code> and the clips in <code>%USERPROFILE%\Videos\saintclip</code> stay.</li>
+</ol>
+<h2>what it does</h2>
+<ul>
+<li><strong>the last seconds, saved with a hotkey.</strong> f9 saves the last 30 seconds as an mp4, f10 saves its own length (default 60 s). up to 3 more clip keys can be added in settings. the encoded h.264 packets and aac frames wait in ram, up to 256 mb by default. saving does not encode again: the packets go straight into an mp4. a long recording is stored as one card in the library.</li>
+<li><strong>intel quick sync, nvidia nvenc and amd amf.</strong> hardware h.264 encoding through media foundation, with software h.264 as the fallback. quality, balanced, potato and custom profiles, with resolution (native, 4k, 1440p, 1080p, 720p), 30, 60, 120 or 144 fps, bitrate and encoder in the same place. options the encoder or monitor cannot do are greyed out with a reason.</li>
+<li><strong>game and microphone as two tracks.</strong> separate audio tracks write the game sound and the microphone in one mp4 as two aac tracks; the player has a track switch. mono, push to talk (key v by default) and microphone noise suppression are there too. in <code>apps</code> mode the volume of one app can be set for the clip mix.</li>
+<li><strong>voice clipping.</strong> start a clip with a spoken phrase: "clip that", "clip this", "save clip" or "clip it". offline windows speech recognition, off by default, and no network is used.</li>
+<li><strong>editor, webcam and input overlay.</strong> trim without a re-encode when the start is on a keyframe, slow motion (0.5x, 0.25x), text and stickers, with an export check. a webcam picture and a keyboard/mouse overlay are drawn into the recorded video.</li>
+<li><strong>per-game folders and tags.</strong> clips go into a folder for the game (<code>&lt;save folder&gt;/Valorant/...</code>, unknown games in <code>other games</code>), the game name becomes a tag, and <code>chess.com</code> is its own tag.</li>
+<li><strong>albums, tags, favourites and import.</strong> search, filter pills and four sort orders over the gallery. clips go into albums and get free tags, a star marks a favourite, multi select works on cards. import single files or whole folders, or import from medal. watched folders, "save clips to" and a storage limit are in settings.</li>
+<li><strong>updates and discord.</strong> optional automatic updates: check, download and install from github releases, checked against the release size and sha-256. discord rich presence uses only the local discord pipe and sends nothing over the network.</li>
+<li><strong>everything stays on this pc.</strong> no account, no cloud, no upload and no telemetry. the only network requests are the update check against the github releases api and the installer download from github releases. no other server is contacted.</li>
+<li><strong>the window follows windows.</strong> dark or light, in the windows theme, drawn in one monochrome palette. f11 toggles fullscreen, esc leaves it.</li>
+</ul>
+<h2>hotkeys</h2>
+<table>
+<thead><tr><th>Action</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Clip 1</td><td><strong>F9</strong></td><td>saves the last <code>clip_seconds</code> (default 30 s).</td></tr>
+<tr><td>Clip 2</td><td><strong>F10</strong></td><td>saves its own length (default 60 s).</td></tr>
+<tr><td>Screenshot</td><td><strong>F11</strong></td><td>saves a png into the clip folder.</td></tr>
+<tr><td>Long recording</td><td><strong>F12</strong></td><td>start and stop a long recording as a normal file.</td></tr>
+<tr><td>Bookmark</td><td><strong>F8</strong></td><td>sets a timestamp mark during a long recording.</td></tr>
+<tr><td>Recording toggle</td><td><strong>F7</strong></td><td>pauses or resumes recording in mode "hotkey on/off".</td></tr>
+<tr><td>Push to talk</td><td><strong>V</strong></td><td>hold to mix in the microphone, when push to talk is on.</td></tr>
+</tbody></table>
+<p>a hotkey is f1 to f12, with or without ctrl, alt, shift or win. push to talk is one single key. if a key is taken, a message shows and the old hotkey stays active.</p>
+<h2>what it needs</h2>
+<ul>
+<li>windows 10 (1903 or newer) or windows 11, x64.</li>
+<li>no extra runtime: the exe uses only windows system dlls.</li>
+<li>voice clipping needs a windows speech language pack (english preferred, then german).</li>
+</ul>
+<h2>known limits</h2>
+<ul>
+<li>no window or screen picker, only whole monitors. a monitor resolution change at runtime is not detected by itself.</li>
+<li>a long recording keeps its packets in ram until it stops. the file is written when it stops.</li>
+<li>imported videos without a cached thumbnail use the windows shell thumbnail. without a codec the card shows a "no preview" placeholder.</li>
+<li>game detection is a heuristic: known process names or a fullscreen window of another process.</li>
+<li>per-app volume uses windows process loopback, windows 10 2004 or newer.</li>
+<li>hardware encoders run through media foundation. if one rejects input or fails, the next hardware encoder or the software fallback is used.</li>
+<li>voice clipping uses fixed command phrases only, not free speech. it pauses while the player or editor is open and during a long recording.</li>
+<li>editor trim is not available for multi-part sessions or photo cards.</li>
+<li>no code signing. windows smartscreen may warn on first start.</li>
+<li>the ui and the capture run on windows only. on other systems the source can be type-checked only.</li>
+</ul>
+<h2>feedback</h2>
+<p>straight to the maker, by email: renderdrx@gmail.com.</p>
+    </section>
+    <footer class="foot">
+      <a href="https://www.instagram.com/saint.marzi/" target="_blank" rel="noopener noreferrer">instagram</a>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <a href="/privacy">privacy</a>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <a href="/terms">terms</a>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <a href="/accessibility">accessibility</a>
+    </footer>
+
+  </div>
+</div>
+<script>
+// a tool with a download and no online version: the wide part gives the file
+// for this machine, the arrow lists every file. the same buttons as the
+// saintmeter page, so the top of a tool page looks the same everywhere.
+// the files come from the tool's "downloads" list in tools.json, so a new
+// version needs no change here.
+(function(){
+  "use strict";
+
+  var REPO = "renderdrx-cmd/saintclip";
+  var FILES = [{"os": "windows", "label": "windows installer", "url": "https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.1/saintclip-0.1.1-setup.exe"}];
+  var dlMain = document.getElementById("dlMain");
+  var dlMore = document.getElementById("dlMore");
+  var dlMenu = document.getElementById("dlMenu");
+  if (!dlMain || !dlMore || !dlMenu) return;
+
+  // a small window can follow the click. it is its own block at the end of
+  // the page, and only a tool that asks for it has that block.
+  function after(kind){
+    if (typeof window.dlAfter === "function") window.dlAfter(kind);
+  }
+
+  // which system is this. the browser's own signal first, then the user agent,
+  // and a phone or a tablet is its own case: it gets no desktop file.
+  function detectOS(){
+    var ua = navigator.userAgent || "";
+    var plat = "";
+    try {
+      var d = navigator.userAgentData;
+      plat = (d && d.platform) || navigator.platform || "";
+    } catch (e) { plat = navigator.platform || ""; }
+    plat = ("" + plat).toLowerCase();
+    var touch = (navigator.maxTouchPoints || 0) > 1;
+
+    if (/android|iphone|ipod|ipad/.test(plat) || /android|iphone|ipod|ipad/.test(ua) ||
+        (touch && /^mac/.test(plat))) return "mobile";
+
+    if (/^win/.test(plat)) return "windows";
+    if (/^mac/.test(plat)) return "macos";
+    if (/^android/.test(plat)) return "mobile";
+    if (/^linux|^x11/.test(plat)) return "linux";
+    if (/^chrome os|^cros/.test(plat)) return "";
+
+    if (/windows|win32|win64/i.test(ua)) return "windows";
+    if (/iphone|ipad|ipod|android/i.test(ua)) return "mobile";
+    if (/mac os x|macintosh/i.test(ua)) return "macos";
+    if (/cros/i.test(ua)) return "";
+    if (/linux|x11/i.test(ua)) return "linux";
+    return "";
+  }
+
+  // the file for a system, from the one list. null when the list has none.
+  function pick(os){
+    for (var i = 0; i < FILES.length; i++) if (FILES[i].os === os) return FILES[i];
+    return null;
+  }
+
+  // the wide part: one click, the file for this machine
+  function setMain(){
+    var os = detectOS(), f = pick(os);
+    if (f) {
+      dlMain.textContent = os === "macos" ? "download for mac" : "download for " + os;
+      dlMain.href = f.url;
+      return;
+    }
+    // a phone, or a system we cannot name: no guess, the page with every file
+    dlMain.textContent = "download";
+    dlMain.href = "https://github.com/" + REPO + "/releases/latest";
+  }
+
+  // every file. the platform you are on comes first, then the rest.
+  function buildMenu(){
+    dlMenu.textContent = "";
+    var first = pick(detectOS());
+    var ordered = first ? [first] : [];
+    for (var i = 0; i < FILES.length; i++) if (FILES[i] !== first) ordered.push(FILES[i]);
+    for (var j = 0; j < ordered.length; j++) {
+      (function(item){
+        var a = document.createElement("a");
+        a.className = "dlitem";
+        a.textContent = item.label;
+        a.href = item.url;
+        a.addEventListener("click", function(){ closeMenu(); after(item.os); });
+        dlMenu.appendChild(a);
+      })(ordered[j]);
+    }
+  }
+
+  function menuOpen(){ return !dlMenu.classList.contains("hide"); }
+  function openMenu(){
+    dlMenu.classList.remove("hide");
+    dlMenu.classList.remove("up");
+    if (dlMenu.getBoundingClientRect().bottom > window.innerHeight - 10) dlMenu.classList.add("up");
+    dlMore.setAttribute("aria-expanded", "true");
+  }
+  function closeMenu(){
+    dlMenu.classList.add("hide");
+    dlMore.setAttribute("aria-expanded", "false");
+  }
+
+  dlMore.addEventListener("click", function(){ if (menuOpen()) closeMenu(); else openMenu(); });
+  dlMain.addEventListener("click", function(){ after(detectOS()); });
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    var inDownload = !!(t && t.closest && t.closest(".dlwrap"));
+    if (!menuOpen() || inDownload) return;
+    closeMenu();
+  });
+
+  buildMenu();
+  setMain();
+})();
+</script>
+
+
+<script>
+(function(){
+  var big = document.getElementById("shot"), lit = document.getElementById("shotLight");
+  var t = [].slice.call(document.querySelectorAll(".thumbs .thumb"));
+  if (!big || !t.length) return;
+  var i = 0;
+  function show(n){
+    i = (n + t.length) % t.length;
+    big.src = t[i].getAttribute("data-src");
+    big.alt = t[i].getAttribute("data-alt");
+    if (lit) lit.srcset = t[i].getAttribute("data-src-l") || t[i].getAttribute("data-src");
+    t.forEach(function(b, k){ b.classList.toggle("is-on", k === i); });
+  }
+  t.forEach(function(b, k){ b.addEventListener("click", function(){ show(k); }); });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    var a = document.activeElement;
+    if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
+    e.preventDefault();
+    show(i + (e.key === "ArrowRight" ? 1 : -1));
+  });
+})();
+</script>
+
+</body>
+</html>

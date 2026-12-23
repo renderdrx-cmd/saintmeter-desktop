@@ -643,7 +643,8 @@ def build():
     hub_body = fill(HUB, ROWS="\n".join(rows), FOOT=FOOT.rstrip("\n"))
     hub = page("saint marzi — programs & plugins",
                "programs and plugins by saint marzi: saintmeter, a loudness meter, "
-               "and saintphonecheck, the mix from the daw on your phone.",
+               "saintphonecheck, the mix from the daw on your phone, and saintclip, "
+               "a clipping tool for windows.",
                SITE + "/", css, hub_body)
 
     # one page per tool
