@@ -11,9 +11,9 @@ https://github.com/renderdrx-cmd/saintclip
 
 ## download
 
-version 0.1.1, windows x64.
+version 0.1.2, windows x64.
 
-- [saintclip-0.1.1-setup.exe](https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.1/saintclip-0.1.1-setup.exe) - the installer, 2.6 mb.
+- [saintclip-0.1.2-setup.exe](https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.2/saintclip-0.1.2-setup.exe) - the installer, 2.6 mb.
 
 newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintclip/releases/latest).
 
@@ -27,16 +27,18 @@ newer builds are on the [releases page](https://github.com/renderdrx-cmd/saintcl
 
 ## what it does
 
-- **the last seconds, saved with a hotkey.** f9 saves the last 30 seconds as an mp4, f10 saves its own length (default 60 s). up to 3 more clip keys can be added in settings. the encoded h.264 packets and aac frames wait in ram, up to 256 mb by default. saving does not encode again: the packets go straight into an mp4. a long recording is stored as one card in the library.
+- **the last seconds, saved with a hotkey.** f9 saves the last 30 seconds as an mp4, f10 saves its own length (default 60 s). up to 3 more clip keys can be added in settings. the main window has no save clip button: the hotkey saves the clip, and the status line shows the hotkey and the clip length. after a save notice expires, the status line returns to the recording hint with the hotkey and clip length. the encoded h.264 packets and aac frames wait in ram, up to 256 mb by default. saving does not encode again: the packets go straight into an mp4. a long recording is stored as one card in the library.
 - **intel quick sync, nvidia nvenc and amd amf.** hardware h.264 encoding through media foundation, with software h.264 as the fallback. quality, balanced, potato and custom profiles, with resolution (native, 4k, 1440p, 1080p, 720p), 30, 60, 120 or 144 fps, bitrate and encoder in the same place. options the encoder or monitor cannot do are greyed out with a reason.
 - **game and microphone as two tracks.** separate audio tracks write the game sound and the microphone in one mp4 as two aac tracks; the player has a track switch. mono, push to talk (key v by default) and microphone noise suppression are there too. in `apps` mode the volume of one app can be set for the clip mix.
 - **voice clipping.** start a clip with a spoken phrase: "clip that", "clip this", "save clip" or "clip it". offline windows speech recognition, off by default, and no network is used.
 - **editor, webcam and input overlay.** trim without a re-encode when the start is on a keyframe, slow motion (0.5x, 0.25x), text and stickers, with an export check. a webcam picture and a keyboard/mouse overlay are drawn into the recorded video.
 - **per-game folders and tags.** clips go into a folder for the game (`<save folder>/Valorant/...`, unknown games in `other games`), the game name becomes a tag, and `chess.com` is its own tag.
-- **albums, tags, favourites and import.** search, filter pills and four sort orders over the gallery. clips go into albums and get free tags, a star marks a favourite, multi select works on cards. import single files or whole folders, or import from medal. watched folders, "save clips to" and a storage limit are in settings.
+- **albums, tags, favourites and import.** search, filter pills and four sort orders over the gallery. clips go into albums and get free tags shown as chips, a star marks a favourite, multi select works on cards. import single files or whole folders, or import from medal. watched folders, "save clips to" and a storage limit are in settings.
+- **delete asks first.** delete from the card menu, multi select or an album opens a confirmation dialog with the number of items. esc cancels.
+- **photo cards and previews.** arrow buttons page through screenshots without leaving the photo view. videos without a cached preview now use the windows shell thumbnail while the card is visible.
 - **updates and discord.** optional automatic updates: check, download and install from github releases, checked against the release size and sha-256. discord rich presence uses only the local discord pipe and sends nothing over the network.
 - **everything stays on this pc.** no account, no cloud, no upload and no telemetry. the only network requests are the update check against the github releases api and the installer download from github releases. no other server is contacted.
-- **the window follows windows.** dark or light, in the windows theme, drawn in one monochrome palette. f11 toggles fullscreen, esc leaves it.
+- **the window follows windows.** dark or light, in the windows theme, drawn in one monochrome palette. the toast follows the system theme too, also when the theme switches while saintclip runs. the library sidebar shows the version (`v0.1.2`); click it to open settings, updates. the window works from 1024 x 560 logical pixels. f11 toggles fullscreen, esc leaves it.
 
 ## hotkeys
 
@@ -64,7 +66,7 @@ active.
 
 - no window or screen picker, only whole monitors. a monitor resolution change at runtime is not detected by itself.
 - a long recording keeps its packets in ram until it stops. the file is written when it stops.
-- imported videos without a cached thumbnail use the windows shell thumbnail. without a codec the card shows a "no preview" placeholder.
+- imported, trimmed and older videos without a cached thumbnail use the windows shell thumbnail while visible. without a codec or provider the card shows a "no preview" placeholder.
 - game detection is a heuristic: known process names or a fullscreen window of another process.
 - per-app volume uses windows process loopback, windows 10 2004 or newer.
 - hardware encoders run through media foundation. if one rejects input or fails, the next hardware encoder or the software fallback is used.
