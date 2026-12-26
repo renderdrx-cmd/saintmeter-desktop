@@ -346,7 +346,7 @@
         <div class="idtext">
           <h1>saintclip</h1>
           <p class="pline">free clipping tool for windows</p>
-          <p class="meta">version 0.1.2 &middot; 24 dec 2026</p>
+          <p class="meta">version 0.1.3 &middot; 26 dec 2026</p>
         </div>
       </div>
       <div class="act">
@@ -364,7 +364,7 @@
           <a class="sbtn" href="https://github.com/renderdrx-cmd/saintclip">github</a>
           <a class="sbtn" href="https://github.com/renderdrx-cmd/saintclip/releases">releases</a>
         </div>
-          <p class="rdates">created 2026-12-19 &middot; last edited 2026-12-24</p>
+          <p class="rdates">created 2026-12-19 &middot; last edited 2026-12-26</p>
       </div>
     </header>
 
@@ -382,12 +382,14 @@
         <figcaption>free clipping tool for windows</figcaption>
       </figure>
       <ol class="features">
-        <li><span class="fnum">01</span><div><h3>the last seconds, saved with a hotkey</h3><p>f9 saves the last 30 seconds as an mp4 and f10 saves 60. the main window has no save button: the hotkey saves the clip, and the status line shows the hotkey and the clip length. the encoded packets wait in ram, up to 256 mb by default, and saving writes them straight into an mp4 without a re-encode. a long recording is stored as one card in the library.</p></div></li>
+        <li><span class="fnum">01</span><div><h3>the last seconds, saved with a hotkey</h3><p>f9 saves the last 30 seconds as an mp4 and f10 saves 60. the main window has no save button: the hotkey saves the clip, and the status line shows the hotkey and the clip length. the encoded packets wait in ram, up to 256 mb by default, and saving writes them straight into an mp4 without a re-encode. a long recording spools its encoded data to disk while it runs and is stored as one card in the library.</p></div></li>
         <li><span class="fnum">02</span><div><h3>intel quick sync, nvidia nvenc and amd amf</h3><p>hardware encoding through media foundation, with software h.264 as the fallback. quality, balanced, potato and custom profiles. up to 4k and 144 fps: options the encoder or monitor cannot do are greyed out with a reason.</p></div></li>
         <li><span class="fnum">03</span><div><h3>game and microphone as two tracks</h3><p>separate audio tracks put the game sound and the microphone in one mp4 as two aac tracks, with a track switch in the player. mono, push to talk and microphone noise suppression are there too.</p></div></li>
-        <li><span class="fnum">04</span><div><h3>editor, overlays and voice clips</h3><p>trim without a re-encode when the start is on a keyframe, slow motion, text and stickers. a webcam and a keyboard/mouse overlay are drawn into the video. say &quot;clip that&quot; to start a clip, offline and off by default.</p></div></li>
-        <li><span class="fnum">05</span><div><h3>per-game folders, albums and import</h3><p>clips go into a folder for the game, the game name becomes a tag, and chess.com gets its own tag. albums, tags, multi select, watched folders, &quot;save clips to&quot;, and import of other clip folders, medal too. delete asks first with the number of items, and esc cancels. photo cards page with arrow buttons, tags show as chips, and videos without a cached preview use the windows shell thumbnail.</p></div></li>
-        <li><span class="fnum">06</span><div><h3>games, windows and honest network use</h3><p>games, windows and exclusive fullscreen are captured, and a black capture gives a clear message instead of a black clip. the toast follows the windows theme, also when it switches while saintclip runs. discord rich presence uses the local discord pipe only. no upload and no account: the only network use is the optional update check and installer download from github releases.</p></div></li>
+        <li><span class="fnum">04</span><div><h3>a player with a volume bar and fast open</h3><p>the volume bar sits at the mute icon in the clip player: hover opens it, click or drag sets the level, and the mouse wheel steps by 5 %. a mute click remembers the old level, dragging to 0 is silent, and dragging up makes it audible again. long clips open in under a second, also a 30-minute clip: the audio is streamed in small chunks instead of being preloaded, so the memory peak stays low.</p></div></li>
+        <li><span class="fnum">05</span><div><h3>editor, overlays and voice clips</h3><p>trim without a re-encode when the start is on a keyframe, slow motion, text and stickers. an editor export loads only the audio range of the trim instead of decoding the whole audio track first. a webcam and a keyboard/mouse overlay are drawn into the video. say &quot;clip that&quot; to start a clip, offline and off by default.</p></div></li>
+        <li><span class="fnum">06</span><div><h3>per-game folders, albums and import</h3><p>clips go into a folder for the game, the game name becomes a tag, and chess.com gets its own tag. albums, tags, multi select, watched folders, &quot;save clips to&quot;, and import of other clip folders, medal too. delete asks first with the number of items, and esc cancels. photo cards page with arrow buttons, tags show as chips, and videos without a cached preview use the windows shell thumbnail.</p></div></li>
+        <li><span class="fnum">07</span><div><h3>fixes from 26 dec</h3><p>audio under load fills silence only after a real gap and repairs silent audio after a stalled capture thread. per-app volume capture is fixed, and specific apps mode captures only the selected apps. audio tracks are cut or padded to the video length to stop a/v drift. long recordings spool to disk. stale .part files from a crash carry the writer pid and are removed on startup and after a successful long save. the player no longer crashes on close. discord presence logs the activity reply and its ipc restart is repaired. voice clipping logs a too-quiet microphone and each recognition result with confidence and command match.</p></div></li>
+        <li><span class="fnum">08</span><div><h3>games, windows and honest network use</h3><p>games, windows and exclusive fullscreen are captured, and a black capture gives a clear message instead of a black clip. the toast follows the windows theme, also when it switches while saintclip runs. discord rich presence uses the local discord pipe only. no upload, no account and no telemetry: the only network use is the optional update check against the github releases api and the installer download from github releases. no other server is contacted.</p></div></li>
       </ol>
     </div>
 
@@ -396,9 +398,9 @@
 <p>a free clipping tool for windows. it keeps the last seconds of the screen and the pc sound in memory, and a hotkey writes them to an mp4. a single exe, no electron, no account, no cloud, no upload and no telemetry. the only network use is the optional update check and the installer download from github releases.</p>
 <p>site: <a href="https://saintmarzi-repos.freebuff.site/saintclip">https://saintmarzi-repos.freebuff.site/saintclip</a> · repo: <a href="https://github.com/renderdrx-cmd/saintclip">https://github.com/renderdrx-cmd/saintclip</a></p>
 <h2>download</h2>
-<p>version 0.1.2, windows x64.</p>
+<p>version 0.1.3, windows x64.</p>
 <ul>
-<li><a href="https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.2/saintclip-0.1.2-setup.exe">saintclip-0.1.2-setup.exe</a> - the installer, 2.6 mb.</li>
+<li><a href="https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.3/saintclip-0.1.3-setup.exe">saintclip-0.1.3-setup.exe</a> - the installer, 2.7 mb.</li>
 </ul>
 <p>newer builds are on the <a href="https://github.com/renderdrx-cmd/saintclip/releases/latest">releases page</a>.</p>
 <h2>install</h2>
@@ -411,18 +413,20 @@
 </ol>
 <h2>what it does</h2>
 <ul>
-<li><strong>the last seconds, saved with a hotkey.</strong> f9 saves the last 30 seconds as an mp4, f10 saves its own length (default 60 s). up to 3 more clip keys can be added in settings. the main window has no save clip button: the hotkey saves the clip, and the status line shows the hotkey and the clip length. after a save notice expires, the status line returns to the recording hint with the hotkey and clip length. the encoded h.264 packets and aac frames wait in ram, up to 256 mb by default. saving does not encode again: the packets go straight into an mp4. a long recording is stored as one card in the library.</li>
+<li><strong>the last seconds, saved with a hotkey.</strong> f9 saves the last 30 seconds as an mp4, f10 saves its own length (default 60 s). up to 3 more clip keys can be added in settings. the main window has no save clip button: the hotkey saves the clip, and the status line shows the hotkey and the clip length. after a save notice expires, the status line returns to the recording hint with the hotkey and clip length. the encoded h.264 packets and aac frames wait in ram, up to 256 mb by default. saving does not encode again: the packets go straight into an mp4. a long recording spools its encoded data to disk while it runs and is stored as one card in the library.</li>
 <li><strong>intel quick sync, nvidia nvenc and amd amf.</strong> hardware h.264 encoding through media foundation, with software h.264 as the fallback. quality, balanced, potato and custom profiles, with resolution (native, 4k, 1440p, 1080p, 720p), 30, 60, 120 or 144 fps, bitrate and encoder in the same place. options the encoder or monitor cannot do are greyed out with a reason.</li>
 <li><strong>game and microphone as two tracks.</strong> separate audio tracks write the game sound and the microphone in one mp4 as two aac tracks; the player has a track switch. mono, push to talk (key v by default) and microphone noise suppression are there too. in <code>apps</code> mode the volume of one app can be set for the clip mix.</li>
+<li><strong>a player with a volume bar and fast open.</strong> the volume bar sits at the mute icon in the clip player: hover opens it, click or drag sets the level, and the mouse wheel changes it in 5 % steps. a mute click remembers the old level; dragging to 0 is silent, and dragging up makes it audible again. long clips open in under a second, also a 30-minute clip: the audio is streamed in small chunks instead of being preloaded, so the memory peak stays low. the player releases its audio device cleanly on close.</li>
 <li><strong>voice clipping.</strong> start a clip with a spoken phrase: "clip that", "clip this", "save clip" or "clip it". offline windows speech recognition, off by default, and no network is used.</li>
-<li><strong>editor, webcam and input overlay.</strong> trim without a re-encode when the start is on a keyframe, slow motion (0.5x, 0.25x), text and stickers, with an export check. a webcam picture and a keyboard/mouse overlay are drawn into the recorded video.</li>
+<li><strong>editor, webcam and input overlay.</strong> trim without a re-encode when the start is on a keyframe, slow motion (0.5x, 0.25x), text and stickers, with an export check. an editor export loads only the audio range of the trim instead of decoding the whole audio track first. a webcam picture and a keyboard/mouse overlay are drawn into the recorded video.</li>
 <li><strong>per-game folders and tags.</strong> clips go into a folder for the game (<code>&lt;save folder&gt;/Valorant/...</code>, unknown games in <code>other games</code>), the game name becomes a tag, and <code>chess.com</code> is its own tag.</li>
 <li><strong>albums, tags, favourites and import.</strong> search, filter pills and four sort orders over the gallery. clips go into albums and get free tags shown as chips, a star marks a favourite, multi select works on cards. import single files or whole folders, or import from medal. watched folders, "save clips to" and a storage limit are in settings.</li>
 <li><strong>delete asks first.</strong> delete from the card menu, multi select or an album opens a confirmation dialog with the number of items. esc cancels.</li>
 <li><strong>photo cards and previews.</strong> arrow buttons page through screenshots without leaving the photo view. videos without a cached preview now use the windows shell thumbnail while the card is visible.</li>
+<li><strong>fixes from 26 dec.</strong> audio under load fills silence only after a real gap, and silent audio after a stalled capture thread is repaired. per-app volume capture is fixed, and specific apps mode captures only the selected apps. audio tracks are cut or padded to the video length to stop a/v drift. long recordings spool to disk instead of ram. leftover <code>.part</code> files from a crash carry the writer pid and are removed on startup and after a successful long save. the player no longer crashes on close. discord presence logs the activity reply so an accepted presence is traceable, and its ipc restart is repaired. voice clipping logs a too-quiet microphone and every recognition result with its confidence and command match.</li>
 <li><strong>updates and discord.</strong> optional automatic updates: check, download and install from github releases, checked against the release size and sha-256. discord rich presence uses only the local discord pipe and sends nothing over the network.</li>
 <li><strong>everything stays on this pc.</strong> no account, no cloud, no upload and no telemetry. the only network requests are the update check against the github releases api and the installer download from github releases. no other server is contacted.</li>
-<li><strong>the window follows windows.</strong> dark or light, in the windows theme, drawn in one monochrome palette. the toast follows the system theme too, also when the theme switches while saintclip runs. the library sidebar shows the version (<code>v0.1.2</code>); click it to open settings, updates. the window works from 1024 x 560 logical pixels. f11 toggles fullscreen, esc leaves it.</li>
+<li><strong>the window follows windows.</strong> dark or light, in the windows theme, drawn in one monochrome palette. the toast follows the system theme too, also when the theme switches while saintclip runs. the library sidebar shows the version (<code>v0.1.3</code>); click it to open settings, updates. the window works from 1024 x 560 logical pixels. f11 toggles fullscreen, esc leaves it.</li>
 </ul>
 <h2>hotkeys</h2>
 <table>
@@ -446,7 +450,7 @@
 <h2>known limits</h2>
 <ul>
 <li>no window or screen picker, only whole monitors. a monitor resolution change at runtime is not detected by itself.</li>
-<li>a long recording keeps its packets in ram until it stops. the file is written when it stops.</li>
+<li>a long recording writes its encoded data to a temporary spool file on disk while it runs and is written as a normal mp4 when it stops. a spool file left by a crash is removed on the next start.</li>
 <li>imported, trimmed and older videos without a cached thumbnail use the windows shell thumbnail while visible. without a codec or provider the card shows a "no preview" placeholder.</li>
 <li>game detection is a heuristic: known process names or a fullscreen window of another process.</li>
 <li>per-app volume uses windows process loopback, windows 10 2004 or newer.</li>
@@ -481,7 +485,7 @@
   "use strict";
 
   var REPO = "renderdrx-cmd/saintclip";
-  var FILES = [{"os": "windows", "label": "windows installer", "url": "https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.2/saintclip-0.1.2-setup.exe"}];
+  var FILES = [{"os": "windows", "label": "windows installer", "url": "https://github.com/renderdrx-cmd/saintclip/releases/download/v0.1.3/saintclip-0.1.3-setup.exe"}];
   var dlMain = document.getElementById("dlMain");
   var dlMore = document.getElementById("dlMore");
   var dlMenu = document.getElementById("dlMenu");
